@@ -13,6 +13,15 @@ module.exports = {
       // ships legacy ESM under the "module" condition that can't be require()'d
       config.resolve.conditionNames = ['node', 'require', 'default'];
     }
+    
+    // Inline flag SVGs as raw strings to eliminate individual HTTP requests
+    // Must be unshifted (added first) to override Next.js default SVG handling
+    config.module.rules.unshift({
+      test: /\.svg$/,
+      include: /flag-icons[\\/]flags/,
+      type: 'asset/source',
+    });
+    
     return config;
   },
 };
