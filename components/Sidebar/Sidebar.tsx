@@ -29,6 +29,10 @@ const Items = ({
 }) => (
   <>
     <UnstyledLink href="/" passHref onClick={onNavigate}>
+      <HorizontalNavText>Home</HorizontalNavText>
+    </UnstyledLink>
+
+    <UnstyledLink href="/results" passHref onClick={onNavigate}>
       <HorizontalNavText>Game Results</HorizontalNavText>
     </UnstyledLink>
 

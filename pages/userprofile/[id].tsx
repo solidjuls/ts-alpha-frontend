@@ -4,7 +4,7 @@ import { Spinner } from "@radix-ui/themes";
 import { useUserById } from "hooks/useUsers";
 import { useGamesByUsers } from "hooks/useGames";
 import { dateFormat } from "utils/dates";
-import { ResultsPanel } from "components/Homepage/Homepage";
+import { ResultsPanel } from "components/Results/Results";
 import { UserDetail } from "services/users.service";
 import { useParams } from "next/navigation";
 import ProtectedRoute from "components/ProtectedRoute";
