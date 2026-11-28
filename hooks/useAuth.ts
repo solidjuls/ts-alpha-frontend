@@ -6,9 +6,10 @@ import authService, {
   ResetPasswordRequest,
   ResetPasswordConfirmRequest,
   EmailVerifyRequest,
-  EmailVerifyConfirmRequest
+  EmailVerifyConfirmRequest,
+  ProfileResponse
 } from '../services/auth.service';
-import { getToken, getUserFromToken, removeToken, isTokenExpired, UserPayload } from '../utils/cookies';
+import { UserPayload } from '../utils/cookies';
 
 // Query keys
 export const authKeys = {
@@ -17,42 +18,26 @@ export const authKeys = {
   health: () => [...authKeys.all, 'health'] as const,
 };
 
-// Hook for getting user profile from localStorage token
+// Hook for getting user profile via API (validates httpOnly cookie)
 export const useProfile = () => {
-  const [user, setUser] = useState<UserPayload | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data, isLoading, error } = useQuery<ProfileResponse>({
+    queryKey: authKeys.profile(),
+    queryFn: () => authService.getProfile(),
+    retry: false,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
 
-  const checkToken = () => {
-    const token = getToken();
-
-    if (!token) {
-      setUser(null);
-      setIsLoading(false);
-      return;
-    }
-
-    // Check if token is expired
-    if (isTokenExpired(token)) {
-      removeToken();
-      setUser(null);
-      setIsLoading(false);
-      return;
-    }
-
-    // Decode token to get user info
-    const userFromToken = getUserFromToken();
-    setUser(userFromToken);
-    setIsLoading(false);
-  };
-
-  useEffect(() => {
-    checkToken();
-  }, []);
+  const user: UserPayload | null = data ? {
+    id: data.id,
+    name: data.name,
+    mail: data.email,
+    role: data.role,
+  } : null;
 
   return {
     data: user,
     isLoading,
-    error: null,
+    error: error?.response?.status === 401 ? null : error,
   };
 };
 
@@ -169,13 +154,8 @@ export const useIsAuthenticated = () => {
   };
 };
 
-// Hook to get current user info synchronously (for components that need immediate access)
+// Hook to get current user info (uses cached profile query)
 export const useCurrentUser = (): UserPayload | null => {
-  const [user, setUser] = useState<UserPayload | null>(null);
-
-  useEffect(() => {
-    setUser(getUserFromToken());
-  }, []);
-
-  return user;
+  const { data } = useProfile();
+  return data;
 };
