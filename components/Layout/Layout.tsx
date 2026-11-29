@@ -18,6 +18,7 @@ import {
   AccountTrigger,
   AccountDropdown,
   AccountDropdownItem,
+  AccountDropdownButton,
   DropdownDivider,
   Banner,
   BannerTitle,
@@ -59,7 +60,10 @@ const AccountDropdownMenu = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    console.log('Logout clicked');
     logoutMutation.mutate();
   };
 
@@ -75,10 +79,10 @@ const AccountDropdownMenu = () => {
             My Profile
           </AccountDropdownItem>
           <DropdownDivider />
-          <AccountDropdownItem as="button" onClick={handleLogout}>
+          <AccountDropdownButton onClick={handleLogout}>
             <ExitIcon width={16} height={16} />
             Log out
-          </AccountDropdownItem>
+          </AccountDropdownButton>
         </AccountDropdown>
       )}
     </AccountMenu>
@@ -86,7 +90,7 @@ const AccountDropdownMenu = () => {
 };
 
 const SiteNavigation = () => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
 
   return (
     <Toolbar>
@@ -105,16 +109,18 @@ const SiteNavigation = () => {
         <NavItem href="/hall-of-fame">Hall of Fame</NavItem>
         <NavItem href="/about">About Us</NavItem>
       </NavLinks>
-      <AuthSection>
-        {isAuthenticated ? (
-          <AccountDropdownMenu />
-        ) : (
-          <>
-            <AuthButton href="/login">Log in</AuthButton>
-            <AuthButtonPrimary href="/register">Sign Up</AuthButtonPrimary>
-          </>
-        )}
-      </AuthSection>
+      {!isLoading && (
+        <AuthSection>
+          {isAuthenticated ? (
+            <AccountDropdownMenu />
+          ) : (
+            <>
+              <AuthButton href="/login">Log in</AuthButton>
+              <AuthButtonPrimary href="/register">Sign Up</AuthButtonPrimary>
+            </>
+          )}
+        </AuthSection>
+      )}
     </Toolbar>
   );
 };

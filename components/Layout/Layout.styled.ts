@@ -191,6 +191,28 @@ export const AccountDropdownItem = styled.a`
   }
 `;
 
+export const AccountDropdownButton = styled.button`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  font: 500 13px var(--font-body);
+  color: var(--primary-text);
+  cursor: pointer;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+
+  &:hover {
+    background: var(--bg-main);
+  }
+
+  svg {
+    flex: none;
+  }
+`;
+
 export const DropdownDivider = styled.div`
   height: 1px;
   background: var(--border);

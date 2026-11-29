@@ -123,13 +123,15 @@ export const authService = {
 
   // Logout user
   logout: async (): Promise<{ success: boolean }> => {
-    removeToken();
-    // Optionally call backend to invalidate session (if needed)
+    // Call backend to invalidate session and clear httpOnly cookie
     try {
       await authApi.post('/auth/logout');
-    } catch {
-      // Ignore errors - token is already removed locally
+    } catch (error) {
+      console.error('Backend logout failed:', error);
     }
+    
+    // Remove token from localStorage
+    removeToken();
 
     return { success: true };
   },

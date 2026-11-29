@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import authService, {
   LoginRequest,
@@ -71,9 +71,19 @@ export const useImpersonate = () => {
 
 // Hook for logout mutation
 export const useLogout = () => {
+  const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: authService.logout,
+    mutationFn: async () => {
+      console.log('Logout mutation started');
+      const result = await authService.logout();
+      console.log('Logout mutation completed', result);
+      return result;
+    },
     onSuccess: () => {
+      console.log('Logout success - invalidating queries and redirecting');
+      // Invalidate all auth queries to clear cached profile
+      queryClient.invalidateQueries({ queryKey: authKeys.all });
       // Force a full page reload to reset all auth state
       window.location.href = '/login';
     },
