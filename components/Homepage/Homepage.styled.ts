@@ -11,52 +11,37 @@ export const PageWrapper = styled.div`
 
 export const Header = styled.header`
   padding: 32px 0 20px;
-  display: grid;
-  gap: 20px;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  align-items: end;
   border-bottom: 3px double var(--border);
-
-  ${media.md} {
-    grid-template-columns: 1fr;
-  }
-`;
-
-export const ClockSection = styled.div`
-  display: grid;
-  gap: 10px;
-`;
-
-export const ClockRow = styled.div`
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
 `;
 
 export const Stats = styled.div`
   display: flex;
-  gap: 28px;
+  gap: 40px;
   flex-wrap: wrap;
-  margin-top: 14px;
 
-  div {
-    display: grid;
+  ${media.md} {
+    gap: 24px;
   }
+`;
 
-  strong {
-    font-size: 30px;
-    line-height: 1;
-    font-weight: 800;
-  }
+export const StatItem = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+`;
 
-  span {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--muted-text);
-    font-weight: 600;
-  }
+export const StatLabel = styled.span`
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted-text);
+  font-weight: 600;
+`;
+
+export const StatValue = styled.strong`
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 800;
 `;
 
 export const Section = styled.section`
@@ -96,6 +81,18 @@ export const SectionHeader = styled.div`
   }
 `;
 
+export const TwoColumnLayout = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 34px;
+  margin-top: 34px;
+
+  ${media.md} {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+`;
+
 export const Grid = styled.div`
   display: grid;
   gap: 18px;
@@ -108,101 +105,19 @@ export const Card = styled.div`
   border-radius: 6px;
   min-width: 0;
   overflow: hidden;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(15, 15, 15, 0.08);
-  }
-`;
-
-export const CardHeader = styled.div<{ $tierColor?: string }>`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--border);
-  border-top: 5px solid ${(p) => p.$tierColor || "var(--usa)"};
-  flex-wrap: wrap;
-
-  h3 {
-    font-size: 20px;
-    font-weight: 800;
-    text-transform: uppercase;
-    line-height: 1;
-    margin: 0;
-  }
 `;
 
 export const CardBody = styled.div`
   padding: 12px 14px;
 `;
 
-export const ResultRow = styled(Link)`
-  display: grid;
-  grid-template-columns: 52px 1fr auto;
-  gap: 12px;
-  align-items: center;
-  padding: 10px 0;
-  border-top: 1px solid var(--border);
-  color: var(--primary-text);
-  text-decoration: none;
-
-  &:first-child {
-    border-top: 0;
-  }
-
-  &:hover {
-    text-decoration: none;
-    background: var(--bg-main);
-    margin: 0 -14px;
-    padding: 10px 14px;
-    border-radius: 4px;
-  }
-`;
-
-export const ResultDate = styled.div`
-  font-size: 12px;
-  color: var(--muted-text);
-`;
-
-export const ResultMatchup = styled.div`
+export const ColumnSection = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-`;
 
-export const PlayerName = styled.span<{ $isWinner?: boolean; $side?: "usa" | "ussr" }>`
-  font-weight: ${(p) => (p.$isWinner ? "700" : "400")};
-  color: ${(p) => {
-    if (p.$side === "usa") return "var(--usa)";
-    if (p.$side === "ussr") return "var(--ussr)";
-    return "var(--primary-text)";
-  }};
-  font-size: 14px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-
-  &::after {
-    content: "${(p) => (p.$isWinner ? " ✓" : "")}";
-    font-size: 11px;
+  > ${Card} {
+    flex: 1;
   }
-`;
-
-export const VsText = styled.span`
-  color: var(--muted-text);
-  font-size: 11px;
-  margin: 0 4px;
-`;
-
-export const ResultMeta = styled.div`
-  font-size: 12px;
-  color: var(--muted-text);
-  text-align: right;
-  white-space: nowrap;
 `;
 
 export const PlayerCard = styled(Link)`
@@ -324,49 +239,6 @@ export const StatusBadge = styled.span<{ $status: "open" | "ongoing" | "complete
   color: white;
 `;
 
-export const Footer = styled.footer`
-  margin-top: 44px;
-  display: grid;
-  gap: 22px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  border-top: 3px double var(--border);
-  padding-top: 24px;
-
-  h2 {
-    font-size: 20px;
-    font-weight: 800;
-    text-transform: uppercase;
-    margin: 0 0 10px;
-  }
-
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 4px;
-  }
-
-  li {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    border-bottom: 1px dotted var(--border);
-    padding-bottom: 3px;
-    font-size: 14px;
-
-    span:first-child {
-      color: var(--muted-text);
-    }
-  }
-
-  p {
-    margin: 0 0 8px;
-    color: var(--muted-text);
-    font-size: 14px;
-  }
-`;
-
 export const ViewAllLink = styled(Link)`
   display: inline-block;
   margin-top: 12px;
@@ -381,9 +253,136 @@ export const ViewAllLink = styled(Link)`
   }
 `;
 
-export const EmptyState = styled.div`
-  padding: 30px;
-  text-align: center;
+// Recent Results styled components
+export const RecentGameLink = styled(Link)`
+  display: block;
+  color: var(--primary-text);
+  text-decoration: none;
+  font-weight: normal;
+  margin-bottom: 10px;
+
+  &:hover,
+  &:focus,
+  &:active {
+    text-decoration: none;
+  }
+`;
+
+export const RecentGameCard = styled.div`
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-soft);
+
+  padding: 10px 12px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(15, 15, 15, 0.08);
+    border-color: rgba(0, 0, 0, 0.12);
+    background-color: var(--ussr);
+    color: var(--alt-text);
+  }
+`;
+
+export const RecentGameMetaRow = styled.div`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-left: 4px;
+`;
+
+export const RecentGameMonoText = styled.span`
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  font-size: small;
   color: var(--muted-text);
-  font-size: 14px;
+`;
+
+export const RecentGameMatchup = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+`;
+
+export const RecentGamePlayerInline = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1;
+`;
+
+export const RecentGameVsText = styled.span`
+  font-size: 13px;
+  color: var(--muted-text);
+  margin: 0 2px;
+`;
+
+// Latest Videos styled components (no hover effect, no clickable)
+export const VideoRow = styled.div`
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-soft);
+
+  padding: 10px 12px;
+  margin-bottom: 10px;
+
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  align-items: center;
+`;
+
+export const VideoMonoText = styled.span`
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  font-size: small;
+  color: var(--muted-text);
+`;
+
+export const VideoDateText = styled(VideoMonoText)`
+  text-align: right;
+`;
+
+export const VideoMatchup = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+`;
+
+export const VideoPlayerInline = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1;
+`;
+
+export const VideoVsText = styled.span`
+  font-size: 13px;
+  color: var(--muted-text);
+  margin: 0 2px;
+`;
+
+export const VideoLink = styled.a`
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--usa);
+  text-decoration: none;
+  white-space: nowrap;
+  text-align: right;
+
+  &:hover {
+    color: var(--ussr);
+    text-decoration: underline;
+  }
 `;
