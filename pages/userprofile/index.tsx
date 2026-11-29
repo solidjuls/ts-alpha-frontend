@@ -4,10 +4,10 @@ import { useUserById } from "hooks/useUsers";
 import { useAuth } from "contexts/AuthProviderNew";
 
 const UserProfileContainer = () => {
-  const { user } = useAuth();
-  const { data, isLoading, error } = useUserById(user?.id || "");
+  const { user, isLoading: authLoading } = useAuth();
+  const { data, isPending, error } = useUserById(user?.id || "");
 
-  if (isLoading) return <Spinner size="3" />;
+  if (authLoading || isPending) return <Spinner size="3" />;
   if (error || !data) return <div>Error Loading User Profile</div>;
 
   return <UserProfileForm data={data} />;
