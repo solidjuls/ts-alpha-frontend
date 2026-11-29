@@ -6,7 +6,7 @@ const GlobalStyles = createGlobalStyle`
     font-family: 'Big Shoulders Display';
     src: url('/fonts/BigShouldersDisplay.ttf') format('truetype');
     font-weight: 100 900;
-    font-display: swap;
+    font-display: block;
   }
 
   :root {

@@ -162,11 +162,15 @@ const LoginFormComponent: React.FC = () => {
         </PrimaryButton>
 
         <Links>
-          <Link href="/reset-password">Forgot your password?</Link>
+          <Link href="/reset-password" passHref>
+            <PrimaryButton>
+              Forgot your password?
+            </PrimaryButton>
+          </Link>
           <Link href="/register" passHref>
-          <PrimaryButton>
-            Create Account
-          </PrimaryButton>
+            <PrimaryButton>
+              Create Account
+            </PrimaryButton>
           </Link>
         </Links>
       </Form>

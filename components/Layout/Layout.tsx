@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, memo } from "react";
 import Link from "next/link";
 import { PersonIcon, ExitIcon, ChevronDownIcon } from "@radix-ui/react-icons";
 import { useAuth } from "contexts/AuthProviderNew";
@@ -119,20 +119,26 @@ interface LayoutProps {
   children: React.ReactNode;
 }
 
+const BrandLogo = memo(() => (
+  <BrandTitle href="/">
+    <img src="/ts-icon.webp" alt="TS logo" />
+    <BrandText>
+      <h1>
+        <span>TWILIGHT</span>
+        <span>STRUGGLE</span>
+      </h1>
+      <p>International Community</p>
+    </BrandText>
+  </BrandTitle>
+));
+
+BrandLogo.displayName = "BrandLogo";
+
 const Layout = ({ children }: LayoutProps) => {
   return (
     <Container>
       <SiteHeader>
-        <BrandTitle href="/">
-          <img src="/ts-icon.webp" alt="TS logo" />
-          <BrandText>
-            <h1>
-              <span>TWILIGHT</span>
-              <span>STRUGGLE</span>
-            </h1>
-            <p>International Community</p>
-          </BrandText>
-        </BrandTitle>
+        <BrandLogo />
         <SiteNavigation />
       </SiteHeader>
       <Main>{children}</Main>
