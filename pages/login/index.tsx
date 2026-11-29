@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import styled from "styled-components";
 import { Spinner } from "@radix-ui/themes";
-import { useLogin, useLogout, useIsAuthenticated } from "../../hooks/useAuth";
+import { useLoginWithRedirect, useLogout, useIsAuthenticated } from "../../hooks/useAuth";
 import { Label } from "components/Label";
 import { Checkbox } from "components/Checkbox";
 import { 
@@ -59,7 +59,9 @@ const LoginFormComponent: React.FC = () => {
   const [saveCred, setSaveCred] = useState<boolean>(true);
   const [validationError, setValidationError] = useState<string>("");
 
-  const loginMutation = useLogin();
+  // Get redirect URL from query parameter
+  const redirectUrl = router.query.redirect as string | undefined;
+  const loginMutation = useLoginWithRedirect(redirectUrl);
   const showRegistrationSuccess = router.query.registered === "1";
 
   useEffect(() => {

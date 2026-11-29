@@ -75,7 +75,7 @@ const ResetPasswordConfirmPage: React.FC = () => {
       if (result.success) {
         setIsSuccess(true);
         setMessage(result.message);
-        router.push('/login');
+        router.push('/');
       } else {
         setMessage(result.message);
       }

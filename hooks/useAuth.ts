@@ -46,8 +46,27 @@ export const useLogin = () => {
   return useMutation({
     mutationFn: (credentials: LoginRequest) => authService.login(credentials),
     onSuccess: () => {
-      // Force a full page reload to reset all auth state
-      window.location.href = '/';
+      // Reload current page to reset all auth state
+      window.location.reload();
+    },
+    onError: (error: any) => {
+      console.error('Login failed:', error);
+    },
+  });
+};
+
+// Hook for login mutation with redirect
+export const useLoginWithRedirect = (redirectUrl?: string) => {
+  return useMutation({
+    mutationFn: (credentials: LoginRequest) => authService.login(credentials),
+    onSuccess: () => {
+      if (redirectUrl && redirectUrl !== '/login') {
+        // Redirect to the original page
+        window.location.href = redirectUrl;
+      } else {
+        // Default redirect to homepage
+        window.location.href = '/';
+      }
     },
     onError: (error: any) => {
       console.error('Login failed:', error);
@@ -60,8 +79,8 @@ export const useImpersonate = () => {
   return useMutation({
     mutationFn: (data: ImpersonateRequest) => authService.impersonate(data),
     onSuccess: () => {
-      // Force a full page reload to reset all auth state
-      window.location.href = '/';
+      // Reload current page to reset all auth state
+      window.location.reload();
     },
     onError: (error: any) => {
       console.error('Impersonate failed:', error);
@@ -80,12 +99,14 @@ export const useLogout = () => {
       console.log('Logout mutation completed', result);
       return result;
     },
-    onSuccess: () => {
-      console.log('Logout success - invalidating queries and redirecting');
+    onSuccess: async () => {
+      console.log('Logout success - invalidating queries and reloading');
       // Invalidate all auth queries to clear cached profile
-      queryClient.invalidateQueries({ queryKey: authKeys.all });
-      // Force a full page reload to reset all auth state
-      window.location.href = '/login';
+      await queryClient.invalidateQueries({ queryKey: authKeys.all });
+      // Small delay to ensure queries are invalidated
+      await new Promise(resolve => setTimeout(resolve, 100));
+      // Reload current page to reset all auth state
+      window.location.reload();
     },
     onError: (error: any) => {
       console.error('Logout failed:', error);

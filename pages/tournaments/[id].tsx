@@ -258,7 +258,8 @@ const TournamentDetail = () => {
 
   const onRegisterClick = async () => {
     if (!userId) {
-      router.push("/login");
+      const currentPath = router.asPath;
+      router.push(`/login?redirect=${encodeURIComponent(currentPath)}`);
       return;
     }
 
