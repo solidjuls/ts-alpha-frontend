@@ -13,12 +13,8 @@ export const SiteHeader = styled.header`
   max-width: 1180px;
   width: 100%;
   margin: 0 auto;
-  padding: 32px 16px 20px;
+  padding: 16px;
   border-bottom: 3px double var(--border);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 20px;
 `;
 
 export const BrandTitle = styled(Link)`
@@ -32,8 +28,9 @@ export const BrandTitle = styled(Link)`
 
   img {
     height: clamp(80px, 14vw, 140px);
-    width: auto;
+    width: clamp(80px, 14vw, 140px);
     flex: none;
+    object-fit: contain;
   }
 
   ${media.md} {
@@ -213,6 +210,69 @@ export const NavItem = styled(Link)`
     background: var(--primary-text);
     color: var(--bg-card);
     text-decoration: none !important;
+  }
+`;
+
+export const Banner = styled.div`
+  position: relative;
+  width: 100%;
+  height: 220px;
+  overflow: hidden;
+  cursor: pointer;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.45),
+      rgba(0, 0, 0, 0.55)
+    );
+    z-index: 1;
+  }
+`;
+
+export const BannerContent = styled.div`
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 1rem;
+  text-align: center;
+`;
+
+export const BannerTitle = styled.h1`
+  margin: 0;
+  color: #ffffff;
+
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+`;
+
+export const BannerSubtitle = styled.h2`
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, 0.9);
+
+  font-size: clamp(0.95rem, 2vw, 1.1rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+
+  a {
+    color: #ffffff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    &:hover {
+      opacity: 0.9;
+    }
   }
 `;
 

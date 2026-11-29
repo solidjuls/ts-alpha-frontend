@@ -1,7 +1,6 @@
 import React, {useEffect, useMemo, useState} from "react";
 import { TopPlayerRating } from "components/TopPlayerRating";
-import Image from "next/image";
-import flagSvgMap from "components/FlagIcon/flagSvgMap";
+import { FlagIcon } from "components/FlagIcon";
 import { 
   BaseCard,
   CardInner,
@@ -36,8 +35,6 @@ import {
   FloatingNavToggle,
  } from "styles/about.styled";
 
-const WIDTH = 24;
-const HEIGHT = 16;
 const QUICK_LINKS = [
   { id: "tournaments", label: "Tournaments" },
   { id: "itsr", label: "ITSR Rating" },
@@ -564,7 +561,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="Korean Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["KR"]} width={WIDTH} height={HEIGHT} alt="Korean Speaker" />
+                  <FlagIcon code="KR" />
                 </FlagWrap>
                 KR
               </LanguagePill>
@@ -588,7 +585,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="French Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["FR"]} width={WIDTH} height={HEIGHT} alt="French Speaker" />
+                  <FlagIcon code="FR" />
                 </FlagWrap>
                 FR
               </LanguagePill>
@@ -616,7 +613,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="Hebrew Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["IL"]} width={WIDTH} height={HEIGHT} alt="Hebrew Speaker" />
+                  <FlagIcon code="IL" />
                 </FlagWrap>
                 IL
               </LanguagePill>
@@ -688,7 +685,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="Korean Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["KR"]} width={WIDTH} height={HEIGHT} alt="Korean Speaker" />
+                  <FlagIcon code="KR" />
                 </FlagWrap>
                 KR
               </LanguagePill>
@@ -725,7 +722,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="French Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["FR"]} width={WIDTH} height={HEIGHT} alt="French Speaker" />
+                  <FlagIcon code="FR" />
                 </FlagWrap>
                 FR
               </LanguagePill>
@@ -772,7 +769,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="French Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["FR"]} width={WIDTH} height={HEIGHT} alt="French Speaker" />
+                  <FlagIcon code="FR" />
                 </FlagWrap>
                 FR
               </LanguagePill>
@@ -787,7 +784,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="Spanish Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["ES"]} width={WIDTH} height={HEIGHT} alt="Spanish Speaker" />
+                  <FlagIcon code="ES" />
                 </FlagWrap>
                 ES
               </LanguagePill>
@@ -860,7 +857,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="Chinese Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["CN"]} width={WIDTH} height={HEIGHT} alt="Chinese Speaker" />
+                  <FlagIcon code="CN" />
                 </FlagWrap>
                 CN
               </LanguagePill>
@@ -875,7 +872,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="Russian Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["BY"]} width={WIDTH} height={HEIGHT} alt="Russian Speaker" />
+                  <FlagIcon code="BY" />
                 </FlagWrap>
                 BY
               </LanguagePill>
@@ -912,7 +909,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="Korean Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["KR"]} width={WIDTH} height={HEIGHT} alt="Korean Speaker" />
+                  <FlagIcon code="KR" />
                 </FlagWrap>
                 KR
               </LanguagePill>
@@ -936,7 +933,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="Chinese Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["CN"]} width={WIDTH} height={HEIGHT} alt="Chinese Speaker" />
+                  <FlagIcon code="CN" />
                 </FlagWrap>
                 CN
               </LanguagePill>
@@ -956,7 +953,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="Chinese Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["CN"]} width={WIDTH} height={HEIGHT} alt="Chinese Speaker" />
+                  <FlagIcon code="CN" />
                 </FlagWrap>
                 CN
               </LanguagePill>
@@ -1002,7 +999,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="Spanish Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["CAT"]} width={WIDTH} height={HEIGHT} alt="Spanish Speaker" />
+                  <FlagIcon code="CAT" />
                 </FlagWrap>
                 CAT
               </LanguagePill>
@@ -1053,7 +1050,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="Turkish Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["TR"]} width={WIDTH} height={HEIGHT} alt="Turkish Speaker" />
+                  <FlagIcon code="TR" />
                 </FlagWrap>
                 TR
               </LanguagePill>
@@ -1096,7 +1093,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="Chinese Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["CN"]} width={WIDTH} height={HEIGHT} alt="Chinese Speaker" />
+                  <FlagIcon code="CN" />
                 </FlagWrap>
                 CN
               </LanguagePill>
@@ -1111,7 +1108,7 @@ const AboutPage = () => (
               </ExternalLink>
               <LanguagePill title="Korean Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["KR"]} width={WIDTH} height={HEIGHT} alt="Korean Speaker" />
+                  <FlagIcon code="KR" />
                 </FlagWrap>
                 KR
               </LanguagePill>
@@ -1135,7 +1132,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="Spanish Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["ES"]} width={WIDTH} height={HEIGHT} alt="Spanish Speaker" />
+                  <FlagIcon code="ES" />
                 </FlagWrap>
                 ES
               </LanguagePill>
@@ -1154,7 +1151,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="Chinese Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["CN"]} width={WIDTH} height={HEIGHT} alt="Chinese Speaker" />
+                  <FlagIcon code="CN" />
                 </FlagWrap>
                 CN
               </LanguagePill>
@@ -1188,7 +1185,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="Chinese Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["HK"]} width={WIDTH} height={HEIGHT} alt="Chinese Speaker" />
+                  <FlagIcon code="HK" />
                 </FlagWrap>
                 HK
               </LanguagePill>
@@ -1203,7 +1200,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="Spanish Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["CAT"]} width={WIDTH} height={HEIGHT} alt="Spanish Speaker" />
+                  <FlagIcon code="CAT" />
                 </FlagWrap>
                 CAT
               </LanguagePill>
@@ -1223,7 +1220,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="Chinese Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["HK"]} width={WIDTH} height={HEIGHT} alt="Chinese Speaker" />
+                  <FlagIcon code="HK" />
                 </FlagWrap>
                 HK
               </LanguagePill>
@@ -1306,7 +1303,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="Russian Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["RU"]} width={WIDTH} height={HEIGHT} alt="Russian Speaker" />
+                  <FlagIcon code="RU" />
                 </FlagWrap>
                 RU
               </LanguagePill>
@@ -1334,7 +1331,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="Chinese Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["CN"]} width={WIDTH} height={HEIGHT} alt="Chinese Speaker" />
+                  <FlagIcon code="CN" />
                 </FlagWrap>
                 CN
               </LanguagePill>
@@ -1349,7 +1346,7 @@ const AboutPage = () => (
               </ExternalLink>{" "}
               <LanguagePill title="Korean Speaker">
                 <FlagWrap>
-                  <Image src={flagSvgMap["KR"]} width={WIDTH} height={HEIGHT} alt="Korean Speaker" />
+                  <FlagIcon code="KR" />
                 </FlagWrap>
                 KR
               </LanguagePill>

@@ -1,13 +1,13 @@
-import React, { useState, useRef, useEffect, memo } from "react";
+import React, { useState, useRef, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/router";
 import { PersonIcon, ExitIcon, ChevronDownIcon } from "@radix-ui/react-icons";
 import { useAuth } from "contexts/AuthProviderNew";
 import { useLogout } from "hooks/useAuth";
 import {
   Container,
   SiteHeader,
-  BrandTitle,
-  BrandText,
   Toolbar,
   NavLinks,
   NavItem,
@@ -19,6 +19,10 @@ import {
   AccountDropdown,
   AccountDropdownItem,
   DropdownDivider,
+  Banner,
+  BannerTitle,
+  BannerContent,
+  BannerSubtitle,
   Main,
   StyledFooter,
 } from "./Layout.styled";
@@ -92,7 +96,7 @@ const SiteNavigation = () => {
         <NavItem href="/players">Players</NavItem>
         {isAuthenticated && (
           <>
-            <NavItem href="/submitform">Submit Form</NavItem>
+            <NavItem href="/submit-game">Submit Form</NavItem>
             <NavItem href="/schedule">My Schedule</NavItem>
           </>
         )}
@@ -119,28 +123,42 @@ interface LayoutProps {
   children: React.ReactNode;
 }
 
-const BrandLogo = memo(() => (
-  <BrandTitle href="/">
-    <img src="/ts-icon.webp" alt="TS logo" />
-    <BrandText>
-      <h1>
-        <span>TWILIGHT</span>
-        <span>STRUGGLE</span>
-      </h1>
-      <p>International Community</p>
-    </BrandText>
-  </BrandTitle>
-));
-
-BrandLogo.displayName = "BrandLogo";
-
 const Layout = ({ children }: LayoutProps) => {
+  const router = useRouter();
+
+  const handleBannerClick = (e: React.MouseEvent) => {
+    // Don't navigate if clicking on the inner link
+    if ((e.target as HTMLElement).closest('a[href="/about"]')) {
+      return;
+    }
+    router.push("/");
+  };
+
   return (
     <Container>
+      <Banner onClick={handleBannerClick}>
+        <Image
+          src="/menu-image.jpeg"
+          alt="Twilight Struggle Banner"
+          fill
+          priority
+          sizes="100vw"
+          style={{ objectFit: "cover" }}
+        />
+        <BannerContent>
+          <BannerTitle>
+            International Twilight Struggle Community
+          </BannerTitle>
+          <BannerSubtitle>
+            Powered by <Link href="/about">ITS Junta</Link>
+          </BannerSubtitle>
+        </BannerContent>
+      </Banner>
+
       <SiteHeader>
-        <BrandLogo />
         <SiteNavigation />
       </SiteHeader>
+
       <Main>{children}</Main>
       <Footer />
     </Container>

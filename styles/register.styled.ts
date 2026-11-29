@@ -19,7 +19,6 @@ export const PageShell = styled.div`
 
 export const Card = styled.div`
   width: 100%;
-  max-width: 520px;
 
   background-color: var(--bg-card);
   border: 1px solid var(--border);
