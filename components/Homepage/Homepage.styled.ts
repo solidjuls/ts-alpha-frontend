@@ -12,6 +12,62 @@ export const PageWrapper = styled.div`
 export const Header = styled.header`
   padding: 32px 0 20px;
   border-bottom: 3px double var(--border);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 20px;
+
+  ${media.md} {
+    grid-template-columns: 1fr;
+  }
+`;
+
+export const BrandTitle = styled.div`
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2.5vw, 22px);
+  max-height: 220px;
+
+  img {
+    height: clamp(80px, 14vw, 140px);
+    width: auto;
+    flex: none;
+  }
+`;
+
+export const BrandText = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+    margin: 0;
+    letter-spacing: 0.06em;
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+
+    span {
+      display: flex;
+      justify-content: space-between;
+      white-space: nowrap;
+    }
+  }
+
+  p {
+    font-family: var(--font-display);
+    font-size: clamp(14px, 2.5vw, 24px);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted-text);
+    margin: 8px 0 0;
+  }
 `;
 
 export const Stats = styled.div`
