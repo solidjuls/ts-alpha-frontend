@@ -58,7 +58,7 @@ const PlayerInfoBox = ({
         {usaCountryCode && <FlagIcon code={usaCountryCode} />}
         <Text
           fontSize="medium"
-          strong={isUsaWinner ? "bold" : undefined}
+          $strong={isUsaWinner ? "bold" : undefined}
         >
           {usaPlayer || "No Player Assigned"}
         </Text>
@@ -70,7 +70,7 @@ const PlayerInfoBox = ({
         {ussrCountryCode && <FlagIcon code={ussrCountryCode} />}
         <Text
           fontSize="medium"
-          strong={isUssrWinner ? "bold" : undefined}
+          $strong={isUssrWinner ? "bold" : undefined}
         >
           {ussrPlayer || "No Player Assigned"}
         </Text>

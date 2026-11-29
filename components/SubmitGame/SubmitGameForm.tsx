@@ -63,7 +63,7 @@ const SubmitGameForm = ({
           rules={{ required: "Game Code is Required" }}
           render={({ field }) => (
             <SizedText $variant="small"
-              labelText="checkID"
+              labelText="Game Code"
               inputValue={field.value}
               placeholder="Game ID"
               onInputValueChange={field.onChange}
@@ -81,7 +81,7 @@ const SubmitGameForm = ({
               rules={{ required: "Tournament is required" }}
               render={({ field }) => (
                 <SizedText
-                  labelText="typeOfGame"
+                  labelText="Tournament"
                   key="gameType"
                   inputValue={field.value}
                   placeholder="Select Tournament"
@@ -166,7 +166,7 @@ const SubmitGameForm = ({
                     rules={{ required: "Please select which side you played as" }}
                     render={({ field }) => (
                       <DropdownWithLabel
-                        labelText="PlayedAs"
+                        labelText="Played As"
                         placeholder="My Side"
                         items={gameSides}
                         selectedItem={field.value}
@@ -193,7 +193,7 @@ const SubmitGameForm = ({
               rules={{ required: "Tournament is required" }}
               render={({ field }) => (
                 <DropdownWithLabel
-                  labelText="typeOfGame"
+                  labelText="Tournament"
                   key="gameType"
                   items={leagueTypes}
                   selectedItem={field.value}
@@ -211,7 +211,7 @@ const SubmitGameForm = ({
               rules={{ required: "Please select which side you played as" }}
               render={({ field }) => (
                 <DropdownWithLabel
-                  labelText="PlayedAs"
+                  labelText="Played As"
                   placeholder="My Side"
                   items={gameSides}
                   selectedItem={field.value}
@@ -230,7 +230,7 @@ const SubmitGameForm = ({
               rules={{ required: "My Opponent" }}
               render={({ field }) => (
                 <UserTypeahead
-                  labelText="opponentWas"
+                  labelText="My Opponent"
                   selectedItem={field.value}
                   error={!!errors.opponentWas}
                   placeholder="Type the Opponent Name..."
@@ -253,7 +253,7 @@ const SubmitGameForm = ({
           rules={{ required: "Please select game winner" }}
           render={({ field }) => (
             <DropdownWithLabel
-              labelText="gameWinner"
+              labelText="Game Winner"
               placeholder="Game Winner"
               items={gameWinningOptions}
               selectedItem={field.value}
@@ -272,7 +272,7 @@ const SubmitGameForm = ({
           rules={{ required: "End turn is required" }}
           render={({ field }) => (
             <DropdownWithLabel
-              labelText="endTurn"
+              labelText="End Turn"
               placeholder="End turn"
               selectedItem={field.value}
               selectedValueProperty="value"
@@ -291,7 +291,7 @@ const SubmitGameForm = ({
           rules={{ required: "Please select the victory type" }}
           render={({ field }) => (
             <DropdownWithLabel
-              labelText="endType"
+              labelText="Victory Type"
               placeholder="Victory Type"
               items={endType}
               error={!!errors.endMode}
@@ -307,7 +307,7 @@ const SubmitGameForm = ({
           control={control}
           render={({ field }) => (
             <SizedText
-              labelText="videoLink1"
+              labelText="Video Link"
               inputValue={field.value}
               placeholder="Link to the Video..."
               error={!!errors.video1}

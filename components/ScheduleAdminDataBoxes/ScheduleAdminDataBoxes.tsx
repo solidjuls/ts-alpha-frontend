@@ -252,7 +252,7 @@ const DraggablePlayerSlot: React.FC<{
       onMouseDown={(e) => e.preventDefault()}
     >
       {player.tldCode && <FlagIcon code={player.tldCode} />}
-      <Text fontSize="medium" strong>
+      <Text fontSize="medium" $strong="bold">
         {player.fullName}
       </Text>
     </div>
@@ -308,7 +308,7 @@ const DragOverlayPlayer: React.FC<{ player: PlayerInfo }> = ({ player }) => (
     }}
   >
     {player.tldCode && <FlagIcon code={player.tldCode} />}
-    <Text fontSize="medium" strong>{player.fullName}</Text>
+    <Text fontSize="medium" $strong="bold">{player.fullName}</Text>
   </div>
 );
 

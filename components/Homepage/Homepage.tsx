@@ -123,7 +123,7 @@ const Homepage: React.FC = () => {
                       {game.usaCountryCode && <FlagIcon code={game.usaCountryCode} />}
                       <Text
                         fontSize="medium"
-                        strong={isUsaWinner ? "bold" : undefined}
+                        $strong={isUsaWinner ? "bold" : undefined}
                       >
                         {game.usaPlayer}
                       </Text>
@@ -133,7 +133,7 @@ const Homepage: React.FC = () => {
                       {game.ussrCountryCode && <FlagIcon code={game.ussrCountryCode} />}
                       <Text
                         fontSize="medium"
-                        strong={isUssrWinner ? "bold" : undefined}
+                        $strong={isUssrWinner ? "bold" : undefined}
                       >
                         {game.ussrPlayer}
                       </Text>
