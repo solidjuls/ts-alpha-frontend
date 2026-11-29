@@ -1,20 +1,36 @@
 name: Deploy Preview (Netlify)
 
 on:
-  pull_request:
-    branches:
-      - gc-deploy
-      - main
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch, tag, or commit SHA to deploy'
+        required: true
+        type: string
+  issue_comment:
+    types: [created]
 
 concurrency:
-  group: netlify-preview-${{ github.ref }}
+  group: netlify-preview-${{ github.event.inputs.ref || github.event.comment.node_id }}
   cancel-in-progress: true
 
 jobs:
   deploy-netlify:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.issue.pull_request && startsWith(github.event.comment.body, '/deploy-preview'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref || github.event.issue.pull_request.head.ref }}
+
+      - name: Check preview API URL secret
+        run: |
+          if [ -z "${{ secrets.NEXT_PUBLIC_API_URL_PREVIEW }}" ]; then
+            echo "::error title=Missing Secret::NEXT_PUBLIC_API_URL_PREVIEW is not set. Add it in Settings → Secrets and variables → Actions."
+            exit 1
+          fi
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -30,17 +46,31 @@ jobs:
       - name: Build
         run: yarn build
         env:
-          NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
+          NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL_PREVIEW }}
 
       - name: Deploy to Netlify
+        id: deploy
         uses: nwtgck/actions-netlify@v3
         with:
           publish-dir: './out'
           production-deploy: false
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          deploy-message: "PR #${{ github.event.number }} - ${{ github.event.pull_request.title }}"
-          enable-pull-request-comment: true
-          overwrites-pull-request-comment: true
+          deploy-message: "${{ github.event.inputs.ref && format('Preview deploy - {0}', github.event.inputs.ref) || format('Preview deploy - PR #{0}', github.event.issue.number) }}"
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+
+      - name: Output preview URL
+        run: echo "::notice title=Preview URL::${{ steps.deploy.outputs.deploy-url }}"
+
+      - name: Comment preview URL on PR
+        if: github.event_name == 'issue_comment'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `🚀 Preview deployed: ${{ steps.deploy.outputs.deploy-url }}`
+            })

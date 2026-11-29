@@ -3,7 +3,7 @@ name: Deploy Production (Netlify)
 on:
   push:
     branches:
-      - gc-deploy
+      - main
   workflow_dispatch:
 
 concurrency:
