@@ -1,6 +1,5 @@
 import React from "react";
 import styled from "styled-components";
-import { Navigation } from "components/Sidebar/Sidebar";
 import { media } from "../../theme";
 
 const LayoutContainer = styled.div`
@@ -9,15 +8,6 @@ const LayoutContainer = styled.div`
   min-height: 100vh;
   width: 100%;
   background-color: var(--surface-ground, #f8f9fa);
-`;
-
-const Header = styled.header`
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background-color: var(--gray-200, #e5e7eb);
-  border-bottom: 1px solid ${props => props.theme.colors.greyLight};
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 `;
 
 const MainContent = styled.main`
@@ -145,10 +135,6 @@ const MainLayout: React.FC<MainLayoutProps> = ({
 }) => {
   return (
     <LayoutContainer className={className}>
-      <Header>
-        <Navigation />
-      </Header>
-      
       <MainContent>
         {showHero && (
           <HeroSection>

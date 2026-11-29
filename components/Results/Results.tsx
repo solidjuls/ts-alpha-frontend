@@ -2,7 +2,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { FlagIcon } from "components/FlagIcon";
 import Text from "components/Text";
-import { TopPlayerRating } from "components/TopPlayerRating";
 import { Game, GameWinner } from "types/game.types";
 import { getWinnerText } from "utils/games";
 import { dateFormat } from "utils/dates";
@@ -323,8 +322,6 @@ const Results: React.FC = () => {
           </ResultsFooter>
         )}
       </GlobalContainer>
-
-      <TopPlayerRating />
     </ContainerGameResults>
   );
 };

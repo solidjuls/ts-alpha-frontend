@@ -2,6 +2,13 @@ import { createGlobalStyle } from 'styled-components';
 import { media } from "theme";
 
 const GlobalStyles = createGlobalStyle`
+  @font-face {
+    font-family: 'Big Shoulders Display';
+    src: url('/fonts/BigShouldersDisplay.ttf') format('truetype');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+
   :root {
     /* ============================
        Core Brand Colors
@@ -44,6 +51,8 @@ const GlobalStyles = createGlobalStyle`
       "Helvetica Neue", sans-serif;
 
     --font-mono: "IBM Plex Mono", "JetBrains Mono", monospace;
+
+    --font-display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
   }
 
   /* ============================

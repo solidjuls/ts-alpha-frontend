@@ -11,7 +11,6 @@ import { Spinner } from "@radix-ui/themes";
 import { StatusBadge } from "styles/tournaments.styled";
 import {
   PageWrapper,
-  Header,
   Stats,
   StatItem,
   StatLabel,
@@ -78,26 +77,24 @@ const Homepage: React.FC = () => {
 
   return (
     <PageWrapper>
-      <Header>
-        <Stats>
-          <StatItem>
-            <StatLabel>Players</StatLabel>
-            <StatValue>{homepageData?.totalPlayers ?? 0}</StatValue>
-          </StatItem>
-          <StatItem>
-            <StatLabel>Games</StatLabel>
-            <StatValue>{(homepageData?.totalGames ?? 0).toLocaleString()}</StatValue>
-          </StatItem>
-          <StatItem>
-            <StatLabel>Countries</StatLabel>
-            <StatValue>{homepageData?.distinctCountries ?? 0}</StatValue>
-          </StatItem>
-          <StatItem>
-            <StatLabel>Tournaments</StatLabel>
-            <StatValue>{ongoingTournaments}</StatValue>
-          </StatItem>
-        </Stats>
-      </Header>
+      <Stats>
+        <StatItem>
+          <StatLabel>Players</StatLabel>
+          <StatValue>{homepageData?.totalPlayers ?? 0}</StatValue>
+        </StatItem>
+        <StatItem>
+          <StatLabel>Games</StatLabel>
+          <StatValue>{(homepageData?.totalGames ?? 0).toLocaleString()}</StatValue>
+        </StatItem>
+        <StatItem>
+          <StatLabel>Countries</StatLabel>
+          <StatValue>{homepageData?.distinctCountries ?? 0}</StatValue>
+        </StatItem>
+        <StatItem>
+          <StatLabel>Tournaments</StatLabel>
+          <StatValue>{ongoingTournaments}</StatValue>
+        </StatItem>
+      </Stats>
 
       {/* Recent Results */}
       <Section>

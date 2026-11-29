@@ -69,7 +69,7 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
   );
 
   const handlePillRemove = useCallback(
-    (e: React.MouseEvent, code: string) => {
+    (e: React.PointerEvent, code: string) => {
       e.preventDefault();
       e.stopPropagation();
       setSelectedValues(selectedValues.filter((v) => v.code !== code));
@@ -78,7 +78,7 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
   );
 
   const handleClear = useCallback(
-    (e: React.MouseEvent) => {
+    (e: React.PointerEvent) => {
       e.preventDefault();
       e.stopPropagation();
       setSelectedValues([]);
@@ -100,9 +100,9 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
       <StyledTrigger style={width ? { width, maxWidth: width } : undefined}>
         {selectedValues.length === 0 && <Placeholder>{placeholder}</Placeholder>}
         {selectedValues.map((item) => (
-          <Pill key={item.code} onClick={(e) => handlePillRemove(e, item.code)}>
+          <Pill key={item.code} onPointerDown={(e) => handlePillRemove(e, item.code)}>
             {item.name}
-            <Cross2Icon width={12} height={12} />
+            <Cross2Icon width={12} height={12} style={{ pointerEvents: 'none' }} />
           </Pill>
         ))}
         <ChevronIcon width={14} height={14} />
@@ -154,7 +154,7 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
         })}
 
         {selectedValues.length > 0 && (
-          <ClearButton onClick={handleClear}>Clear all</ClearButton>
+          <ClearButton onPointerDown={handleClear}>Clear all</ClearButton>
         )}
       </StyledContent>
     </DropdownMenu.Root>

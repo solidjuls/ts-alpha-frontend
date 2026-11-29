@@ -1,15 +1,26 @@
-import React from "react";
-import Image from "next/image";
+import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Navigation } from "components/Sidebar/Sidebar";
+import { PersonIcon, ExitIcon, ChevronDownIcon } from "@radix-ui/react-icons";
+import { useAuth } from "contexts/AuthProviderNew";
+import { useLogout } from "hooks/useAuth";
 import {
   Container,
-  Main, 
-  StyledFooter, 
-  Banner, 
-  BannerTitle,
-  BannerContent,
-  BannerSubtitle
+  SiteHeader,
+  BrandTitle,
+  BrandText,
+  Toolbar,
+  NavLinks,
+  NavItem,
+  AuthSection,
+  AuthButton,
+  AuthButtonPrimary,
+  AccountMenu,
+  AccountTrigger,
+  AccountDropdown,
+  AccountDropdownItem,
+  DropdownDivider,
+  Main,
+  StyledFooter,
 } from "./Layout.styled";
 
 export const Footer = () => {
@@ -29,6 +40,81 @@ export const Footer = () => {
   );
 };
 
+const AccountDropdownMenu = () => {
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const logoutMutation = useLogout();
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleLogout = () => {
+    logoutMutation.mutate();
+  };
+
+  return (
+    <AccountMenu ref={menuRef}>
+      <AccountTrigger onClick={() => setOpen(!open)}>
+        My Account <ChevronDownIcon width={14} height={14} />
+      </AccountTrigger>
+      {open && (
+        <AccountDropdown>
+          <AccountDropdownItem href="/userprofile">
+            <PersonIcon width={16} height={16} />
+            My Profile
+          </AccountDropdownItem>
+          <DropdownDivider />
+          <AccountDropdownItem as="button" onClick={handleLogout}>
+            <ExitIcon width={16} height={16} />
+            Log out
+          </AccountDropdownItem>
+        </AccountDropdown>
+      )}
+    </AccountMenu>
+  );
+};
+
+const SiteNavigation = () => {
+  const { isAuthenticated } = useAuth();
+
+  return (
+    <Toolbar>
+      <NavLinks>
+        <NavItem href="/results">Results</NavItem>
+        <NavItem href="/standings">Standings</NavItem>
+        <NavItem href="/players">Players</NavItem>
+        {isAuthenticated && (
+          <>
+            <NavItem href="/submitform">Submit Form</NavItem>
+            <NavItem href="/schedule">My Schedule</NavItem>
+          </>
+        )}
+        <NavItem href="/tournaments">Tournaments</NavItem>
+        <NavItem href="/playoffs">Playoffs</NavItem>
+        <NavItem href="/hall-of-fame">Hall of Fame</NavItem>
+        <NavItem href="/about">About Us</NavItem>
+      </NavLinks>
+      <AuthSection>
+        {isAuthenticated ? (
+          <AccountDropdownMenu />
+        ) : (
+          <>
+            <AuthButton href="/login">Log in</AuthButton>
+            <AuthButtonPrimary href="/register">Sign Up</AuthButtonPrimary>
+          </>
+        )}
+      </AuthSection>
+    </Toolbar>
+  );
+};
+
 interface LayoutProps {
   children: React.ReactNode;
 }
@@ -36,31 +122,21 @@ interface LayoutProps {
 const Layout = ({ children }: LayoutProps) => {
   return (
     <Container>
-      <Navigation />
-
-      <Banner>
-        <Image
-          src="/menu-image.jpeg"
-          alt="Twilight Struggle Banner"
-          fill
-          priority
-          sizes="100vw"
-          style={{ objectFit: "cover" }}
-        />
-
-        <BannerContent>
-          <BannerTitle>
-            International Twilight Struggle Community
-          </BannerTitle>
-
-          <BannerSubtitle>
-            Powered by <Link href="/about">ITS Junta</Link>
-          </BannerSubtitle>
-        </BannerContent>
-      </Banner>
-
+      <SiteHeader>
+        <BrandTitle href="/">
+          <img src="/ts-icon.webp" alt="TS logo" />
+          <BrandText>
+            <h1>
+              <span>TWILIGHT</span>
+              <span>STRUGGLE</span>
+            </h1>
+            <p>International Community</p>
+          </BrandText>
+        </BrandTitle>
+        <SiteNavigation />
+      </SiteHeader>
       <Main>{children}</Main>
-      { <Footer /> }
+      <Footer />
     </Container>
   );
 };

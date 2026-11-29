@@ -12,7 +12,6 @@ import {
   Page,
   Card,
   Title,
-  SubText,
   Form,
   Field,
   StyledInput,
@@ -111,13 +110,6 @@ const LoginFormComponent: React.FC = () => {
   return (
     <Card>
       <Title>Login</Title>
-
-      <SubText>
-        <b>
-          If this is your first time using the website, click the{" "}
-          <Link href="/reset-password">Forgot Password</Link> link to create a new password.
-        </b>
-      </SubText>
 
       <Form onSubmit={handleSubmit}>
         <Field>
