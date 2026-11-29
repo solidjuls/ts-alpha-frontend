@@ -2,7 +2,6 @@ import React, { useState, useRef } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { FormattedMessage } from "react-intl";
 import { Spinner } from "@radix-ui/themes";
 import ReCAPTCHA from "react-google-recaptcha";
 import { useCreateUser } from "hooks/useUsers";
@@ -143,7 +142,7 @@ const RegisterFormComponent: React.FC = () => {
         <Row>
           <Field>
             <Label htmlFor="firstName">
-              <FormattedMessage id="firstName" defaultMessage="First Name" />
+              First Name
             </Label>
             <StyledInput
               type="text"
@@ -157,7 +156,7 @@ const RegisterFormComponent: React.FC = () => {
 
           <Field>
             <Label htmlFor="lastName">
-              <FormattedMessage id="lastName" defaultMessage="Last Name" />
+              Last Name
             </Label>
             <StyledInput
               type="text"
@@ -172,7 +171,7 @@ const RegisterFormComponent: React.FC = () => {
 
         <Field>
           <Label htmlFor="email">
-            <FormattedMessage id="email" defaultMessage="Email" />
+            Email
           </Label>
           <StyledInput
             type="email"
@@ -186,7 +185,7 @@ const RegisterFormComponent: React.FC = () => {
 
         <Field>
           <Label htmlFor="playdek_name">
-            <FormattedMessage id="playdeckName" defaultMessage="Playdek Name" />
+            Playdek Name
           </Label>
           <StyledInput
             type="text"
@@ -200,7 +199,7 @@ const RegisterFormComponent: React.FC = () => {
 
         <Field>
           <Label htmlFor="password">
-            <FormattedMessage id="password" defaultMessage="Password" />
+            Password
           </Label>
           <StyledPasswordInput
             id="password"
@@ -216,7 +215,7 @@ const RegisterFormComponent: React.FC = () => {
 
         <Field>
           <Label htmlFor="confirmPassword">
-            <FormattedMessage id="confirmPassword" defaultMessage="Confirm Password" />
+            Confirm Password
           </Label>
           <StyledPasswordInput
             id="confirmPassword"
@@ -231,7 +230,7 @@ const RegisterFormComponent: React.FC = () => {
 
         <Field>
           <Label>
-            <FormattedMessage id="country" defaultMessage="Country" /> *
+            Country *
           </Label>
           <CountrySearchTypeahead
             placeholder="Search Countries..."
@@ -247,7 +246,7 @@ const RegisterFormComponent: React.FC = () => {
 
         <Field>
           <Label>
-            <FormattedMessage id="city" defaultMessage="City" /> *
+            City *
           </Label>
           <CitySearchTypeahead
             placeholder="Search Cities..."
@@ -263,7 +262,7 @@ const RegisterFormComponent: React.FC = () => {
 
         <Field>
           <Label htmlFor="phone">
-            <FormattedMessage id="phone" defaultMessage="Phone Number" />
+            Phone Number
           </Label>
           <StyledInput
             type="tel"

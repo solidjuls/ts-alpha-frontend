@@ -1,7 +1,6 @@
 import AuthProviderNew from "contexts/AuthProviderNew";
 import type { AppProps } from "next/app";
 import { Theme } from "@radix-ui/themes";
-import { IntlContextProvider } from "contexts/IntlContext";
 
 import "components/Playoffs/Playoffs.css"; // Playoffs component styles
 import GlobalStyles from "styles/globalStyles";
@@ -27,19 +26,17 @@ function App({ Component, pageProps }: AppProps) {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProviderNew>
-        <IntlContextProvider>
-          <StyledThemeProvider theme={theme}>
-            {/* @ts-ignore */}
-            <Theme>
-              <MaintenanceGuard>
-                <Layout>
-                  <GlobalStyles/>
-                  <Component {...pageProps} />
-                </Layout>
-              </MaintenanceGuard>
-            </Theme>
-          </StyledThemeProvider>
-        </IntlContextProvider>
+        <StyledThemeProvider theme={theme}>
+          {/* @ts-ignore */}
+          <Theme>
+            <MaintenanceGuard>
+              <Layout>
+                <GlobalStyles/>
+                <Component {...pageProps} />
+              </Layout>
+            </MaintenanceGuard>
+          </Theme>
+        </StyledThemeProvider>
       </AuthProviderNew>
     </QueryClientProvider>
   );

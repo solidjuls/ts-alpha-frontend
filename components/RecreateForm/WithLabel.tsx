@@ -1,5 +1,4 @@
 import { Box } from "components/Atoms";
-import { FormattedMessage } from "react-intl";
 import { Label } from "components/Label";
 
 const cssFlexTextComponent = {
@@ -18,7 +17,7 @@ const WithLabel = ({ labelText, children }: WithLabelProps) => {
   return (
     <Box css={cssFlexTextComponent}>
       <Label htmlFor="dropdown" css={cssLabel}>
-        {labelText ? <FormattedMessage id={labelText} /> : labelText}
+        {labelText}
       </Label>
       {children}
     </Box>

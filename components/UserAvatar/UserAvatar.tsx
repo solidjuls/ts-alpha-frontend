@@ -1,4 +1,3 @@
-import { FormattedMessage, useIntl } from "react-intl";
 import styled, { keyframes } from "styled-components";
 import * as AvatarPrimitive from "@radix-ui/react-avatar";
 import { blackA } from "@radix-ui/colors";
@@ -139,7 +138,6 @@ const StyledTextWithMargin = styled(StyledText)`
 `;
 
 const UserAvatar = ({ name }: { name: string }) => {
-  const intl = useIntl();
   const router = useRouter();
   const logoutMutation = useLogout();
   return (
@@ -147,7 +145,7 @@ const UserAvatar = ({ name }: { name: string }) => {
       <Root>
         <StyledTrigger>
           <StyledTextWithMargin>
-            {`${intl.formatMessage({ id: "greeting" })} ${name}`}
+            {`Hello ${name}`}
           </StyledTextWithMargin>
           {/* <StyledAvatar>
             <StyledImage src="https://pbs.twimg.com/profile_images/1361968864171618316/T8jfJHNo_400x400.jpg"></StyledImage>

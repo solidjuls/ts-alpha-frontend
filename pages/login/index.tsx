@@ -3,7 +3,6 @@ import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import styled from "styled-components";
-import { FormattedMessage } from "react-intl";
 import { Spinner } from "@radix-ui/themes";
 import { useLogin, useLogout, useIsAuthenticated } from "../../hooks/useAuth";
 import { Label } from "components/Label";
@@ -114,7 +113,7 @@ const LoginFormComponent: React.FC = () => {
       <Form onSubmit={handleSubmit}>
         <Field>
           <Label htmlFor="mail">
-            <FormattedMessage id="mail" defaultMessage="Email" />
+            Email
           </Label>
           <StyledInput
             type="email"
@@ -128,7 +127,7 @@ const LoginFormComponent: React.FC = () => {
 
         <Field>
           <Label htmlFor="pwd">
-            <FormattedMessage id="password" defaultMessage="Password" />
+            Password
           </Label>
           <StyledPasswordInput
             id="pwd"
