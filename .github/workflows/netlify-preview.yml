@@ -1,6 +1,10 @@
 name: Deploy Preview (Netlify)
 
 on:
+  pull_request:
+    branches:
+      - gc-deploy
+      - main
   workflow_dispatch:
     inputs:
       ref:
@@ -11,19 +15,20 @@ on:
     types: [created]
 
 concurrency:
-  group: netlify-preview-${{ github.event.inputs.ref || github.event.comment.node_id }}
+  group: netlify-preview-${{ github.event.pull_request.head.ref || github.event.inputs.ref || github.event.comment.node_id }}
   cancel-in-progress: true
 
 jobs:
   deploy-netlify:
     if: >-
+      github.event_name == 'pull_request' ||
       github.event_name == 'workflow_dispatch' ||
       (github.event.issue.pull_request && startsWith(github.event.comment.body, '/deploy-preview'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.ref || github.event.issue.pull_request.head.ref }}
+          ref: ${{ github.event.pull_request.head.sha || github.event.inputs.ref || github.event.issue.pull_request.head.ref }}
 
       - name: Check preview API URL secret
         run: |
@@ -55,7 +60,9 @@ jobs:
           publish-dir: './out'
           production-deploy: false
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          deploy-message: "${{ github.event.inputs.ref && format('Preview deploy - {0}', github.event.inputs.ref) || format('Preview deploy - PR #{0}', github.event.issue.number) }}"
+          deploy-message: "Preview deploy - ${{ github.event.pull_request.head.ref || github.event.inputs.ref || format('PR #{0}', github.event.issue.number) }}"
+          enable-pull-request-comment: ${{ github.event_name == 'pull_request' }}
+          overwrites-pull-request-comment: ${{ github.event_name == 'pull_request' }}
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
