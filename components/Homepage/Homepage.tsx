@@ -11,6 +11,7 @@ import { Spinner } from "@radix-ui/themes";
 import { StatusBadge } from "styles/tournaments.styled";
 import {
   PageWrapper,
+  PageTitle,
   Stats,
   StatItem,
   StatLabel,
@@ -35,12 +36,12 @@ import {
   RecentGameVsText,
   RecentGameMonoText,
   RecentGameLink,
-  VideoRow,
+  VideoCard,
+  VideoMetaRow,
   VideoMatchup,
   VideoPlayerInline,
   VideoVsText,
   VideoMonoText,
-  VideoDateText,
   VideoLink,
   TournamentCard,
   TournamentName,
@@ -99,7 +100,7 @@ const Homepage: React.FC = () => {
       {/* Recent Results */}
       <Section>
         <SectionHeader>
-          <h2>Recent Results</h2>
+          <PageTitle>Recent Results</PageTitle>
           <div className="rule" />
         </SectionHeader>
         {isLoadingGames ? (
@@ -152,7 +153,7 @@ const Homepage: React.FC = () => {
         {/* Top Players */}
         <ColumnSection>
           <SectionHeader>
-            <h2>Top Players</h2>
+            <PageTitle>Top Players</PageTitle>
             <div className="rule" />
           </SectionHeader>
           <Card>
@@ -182,33 +183,31 @@ const Homepage: React.FC = () => {
         {/* Latest Videos */}
         <ColumnSection>
           <SectionHeader>
-            <h2>Latest Videos</h2>
+            <PageTitle>Latest Videos</PageTitle>
             <div className="rule" />
           </SectionHeader>
-          <Card>
-            <CardBody>
-              {homepageData?.topVideos?.map((video, index) => (
-                <VideoRow key={index}>
-                  <VideoMonoText>{video.tournamentName}</VideoMonoText>
-                  <VideoDateText>{dateFormat(new Date(video.gameDate))}</VideoDateText>
-                  <VideoMatchup>
-                    <VideoPlayerInline>
-                      {video.usaCountryCode && <FlagIcon code={video.usaCountryCode} />}
-                      <Text fontSize="medium">{video.usaPlayer}</Text>
-                    </VideoPlayerInline>
-                    <VideoVsText>vs</VideoVsText>
-                    <VideoPlayerInline>
-                      {video.ussrCountryCode && <FlagIcon code={video.ussrCountryCode} />}
-                      <Text fontSize="medium">{video.ussrPlayer}</Text>
-                    </VideoPlayerInline>
-                  </VideoMatchup>
-                  <VideoLink href={video.videoURL} target="_blank" rel="noopener noreferrer">
-                    View →
-                  </VideoLink>
-                </VideoRow>
-              ))}
-            </CardBody>
-          </Card>
+          {homepageData?.topVideos?.map((video, index) => (
+            <VideoCard key={index}>
+              <VideoMetaRow>
+                <VideoMonoText>{video.tournamentName}</VideoMonoText>
+                <VideoMonoText>{dateFormat(new Date(video.gameDate))}</VideoMonoText>
+              </VideoMetaRow>
+              <VideoMatchup>
+                <VideoPlayerInline>
+                  {video.usaCountryCode && <FlagIcon code={video.usaCountryCode} />}
+                  <Text fontSize="medium">{video.usaPlayer}</Text>
+                </VideoPlayerInline>
+                <VideoVsText>vs</VideoVsText>
+                <VideoPlayerInline>
+                  {video.ussrCountryCode && <FlagIcon code={video.ussrCountryCode} />}
+                  <Text fontSize="medium">{video.ussrPlayer}</Text>
+                </VideoPlayerInline>
+              </VideoMatchup>
+              <VideoLink href={video.videoURL} target="_blank" rel="noopener noreferrer">
+                View →
+              </VideoLink>
+            </VideoCard>
+          ))}
         </ColumnSection>
       </TwoColumnLayout>
 
@@ -216,7 +215,7 @@ const Homepage: React.FC = () => {
       {homepageData?.tournaments?.some((t) => t.statusId === 2) && (
         <Section>
           <SectionHeader>
-            <h2>Open Tournaments</h2>
+            <PageTitle>Open Tournaments</PageTitle>
             <div className="rule" />
           </SectionHeader>
           <Grid>

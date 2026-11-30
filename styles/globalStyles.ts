@@ -186,10 +186,18 @@ const GlobalStyles = createGlobalStyle`
       --usa: #4f8a91;
       --usa-alt: #4f8a91;
       --ussr: #c94a5a;
+      --usa-half: rgba(79, 138, 145, 0.5);
+      --ussr-half: rgba(201, 74, 90, 0.5);
+
+      /* Text on colored/dark backgrounds */
+      --alt-text: #f9fafb;
 
       /* Borders */
       --border: #2a343a;
       --divider: #233036;
+
+      /* Shadows */
+      --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.3);
 
       /* Tables */
       --table-header-bg: #1c2428;
