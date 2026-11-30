@@ -19,7 +19,6 @@ export const PageShell = styled.div`
 
 export const Card = styled.div`
   width: 100%;
-  max-width: 520px;
 
   background-color: var(--bg-card);
   border: 1px solid var(--border);
@@ -126,6 +125,12 @@ export const FooterRow = styled.div`
   margin-top: 6px;
   text-align: center;
   color: var(--primary-text);
+`;
+
+export const RecaptchaWrapper = styled.div`
+  display: flex;
+  justify-content: center;
+  margin: 4px 0;
 `;
 
 export const SubmitButton = styled(Button)`

@@ -1,21 +1,22 @@
-import { Box } from "components/Atoms";
-import { FormattedMessage } from "react-intl";
-import { Label } from "components/Label";
-
-const cssFlexTextComponent = {
-  display: "flex",
-  flexDirection: "column",
-};
-const cssLabel = { marginBottom: 8, marginRight: 15};
-
 const WithLabel = ({ labelText, children }) => {
   return (
-    <Box css={cssFlexTextComponent}>
-      <Label htmlFor="dropdown" css={cssLabel}>
-        <FormattedMessage id={labelText} />
-      </Label>
+    <div style={{ display: "flex", flexDirection: "column" }}>
+      <label
+        htmlFor="dropdown"
+        style={{
+          fontSize: 15,
+          fontWeight: 500,
+          color: "var(--primary-text)",
+          userSelect: "none",
+          margin: 4,
+          marginBottom: 8,
+          marginRight: 15,
+        }}
+      >
+        {labelText}
+      </label>
       {children}
-    </Box>
+    </div>
   );
 };
 

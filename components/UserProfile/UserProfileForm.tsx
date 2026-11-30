@@ -1,8 +1,6 @@
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Form } from "components/Atoms";
 import { DropdownWithLabel, EditTextComponent } from "components/EditFormComponents";
-import { Button } from "components/Button";
 import { Spinner } from "@radix-ui/themes";
 import Text from "components/Text";
 import { platforms, gameDurations } from "utils/constants";
@@ -10,7 +8,21 @@ import CitiesTypeahead from "components/CitiesTypeahead";
 import CountriesTypeahead from "components/CountriesTypeahead";
 import { UserDetail, UpdateUserData, UpdatePasswordData } from "services/users.service";
 import { useUpdateUser, useUpdatePassword } from "hooks/useUsers";
-import { formStyles } from "./UserProfileForm.styled";
+import {
+  Card,
+  Header,
+  Title,
+  Subtitle,
+  Form,
+  Row,
+  Field,
+  HelpText,
+  ErrorText,
+  SuccessText,
+  SubmitButton,
+  ButtonRow,
+  Divider,
+} from "./UserProfileForm.styled";
 
 type UserProfileFormProps = {
   data: UserDetail;
@@ -35,10 +47,6 @@ interface PasswordFormData {
   newPassword: string;
   confirmPassword: string;
 }
-
-const inputWidth = "300px";
-const dropdownWidth = "322px";
-const helperTextStyle = { maxWidth: inputWidth, marginTop: "4px", opacity: 0.8 };
 
 const discordUserIdProblem = (value: string): string | null => {
   if (!value) return null;
@@ -164,220 +172,244 @@ const UserProfileForm: React.FC<UserProfileFormProps> = ({ data }) => {
 
   // Countries and cities are now fetched directly by the typeahead components
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+    <>
       {/* Profile Update Form */}
-      <Form style={formStyles} onSubmit={handleSubmitProfile(onSubmitProfile)}>
-        <h2>Update Profile</h2>
+      <Card>
+        <Header>
+          <Title>Update Profile</Title>
+          <Subtitle>Manage your account settings and preferences.</Subtitle>
+        </Header>
 
-        <EditTextComponent
-          labelText="First Name"
-          inputValue={watchProfile("firstName") || ""}
-          onInputValueChange={(value) => setProfileValue("firstName", value, { shouldValidate: true })}
-          css={{ width: inputWidth, color: "var(--primary-text)" }}
-          error={!!profileErrors.firstName}
-          maxLength={100}
-        />
-        <EditTextComponent
-          labelText="Last Name"
-          inputValue={watchProfile("lastName") || ""}
-          onInputValueChange={(value) => setProfileValue("lastName", value, { shouldValidate: true })}
-          css={{ width: inputWidth, color: "var(--primary-text)" }}
-          error={!!profileErrors.lastName}
-          maxLength={100}
-        />
-        <EditTextComponent
-          labelText="Email"
-          inputValue={watchProfile("email") || ""}
-          onInputValueChange={(value) => setProfileValue("email", value, { shouldValidate: true })}
-          css={{ width: inputWidth, color: "var(--primary-text)" }}
-          error={!!profileErrors.email}
-          maxLength={100}
-        />
+        <Form onSubmit={handleSubmitProfile(onSubmitProfile)}>
+          <Row>
+            <Field>
+              <EditTextComponent
+                labelText="First Name"
+                inputValue={watchProfile("firstName") || ""}
+                onInputValueChange={(value) => setProfileValue("firstName", value, { shouldValidate: true })}
+                css={{ width: "100%", color: "var(--primary-text)" }}
+                error={!!profileErrors.firstName}
+                maxLength={100}
+              />
+            </Field>
+            <Field>
+              <EditTextComponent
+                labelText="Last Name"
+                inputValue={watchProfile("lastName") || ""}
+                onInputValueChange={(value) => setProfileValue("lastName", value, { shouldValidate: true })}
+                css={{ width: "100%", color: "var(--primary-text)" }}
+                error={!!profileErrors.lastName}
+                maxLength={100}
+              />
+            </Field>
+          </Row>
 
-        <EditTextComponent
-          labelText="Playdek Name"
-          inputValue={watchProfile("playdek_name") || ""}
-          onInputValueChange={(value) => setProfileValue("playdek_name", value, { shouldValidate: true })}
-          css={{ width: inputWidth, color: "var(--primary-text)" }}
-          error={!!profileErrors.playdek_name}
-          maxLength={100}
-        />
+          <Field>
+            <EditTextComponent
+              labelText="Email"
+              inputValue={watchProfile("email") || ""}
+              onInputValueChange={(value) => setProfileValue("email", value, { shouldValidate: true })}
+              css={{ width: "100%", color: "var(--primary-text)" }}
+              error={!!profileErrors.email}
+              maxLength={100}
+            />
+          </Field>
 
-        <EditTextComponent
-          labelText="Discord User ID"
-          inputValue={watchProfile("discord_user_id") || ""}
-          onInputValueChange={(value) => {
-            clearProfileErrors("discord_user_id");
-            setProfileValue("discord_user_id", value);
-          }}
-          css={{ width: inputWidth, color: "var(--primary-text)" }}
-          error={!!profileErrors.discord_user_id}
-          maxLength={20}
-        />
-        {profileErrors.discord_user_id && (
-          <Text type="error" fontSize="small" style={helperTextStyle}>
-            {profileErrors.discord_user_id.message}
-          </Text>
-        )}
-        <Text fontSize="small" style={helperTextStyle}>
-          This ID can be used to mention you on Discord when results of your games are posted. To
-          find it, turn on Developer Mode in Discord under Settings -&gt; Advanced. Then, right-click
-          your own name and select Copy User ID.
-        </Text>
+          <Field>
+            <EditTextComponent
+              labelText="Playdek Name"
+              inputValue={watchProfile("playdek_name") || ""}
+              onInputValueChange={(value) => setProfileValue("playdek_name", value, { shouldValidate: true })}
+              css={{ width: "100%", color: "var(--primary-text)" }}
+              error={!!profileErrors.playdek_name}
+              maxLength={100}
+            />
+          </Field>
 
-        <EditTextComponent
-          labelText="Phone"
-          inputValue={watchProfile("phone") || ""}
-          onInputValueChange={(value) => setProfileValue("phone", value)}
-          css={{ width: inputWidth, color: "var(--primary-text)" }}
-          error={!!profileErrors.phone}
-          maxLength={20}
-        />
+          <Field>
+            <EditTextComponent
+              labelText="Discord User ID"
+              inputValue={watchProfile("discord_user_id") || ""}
+              onInputValueChange={(value) => {
+                clearProfileErrors("discord_user_id");
+                setProfileValue("discord_user_id", value);
+              }}
+              css={{ width: "100%", color: "var(--primary-text)" }}
+              error={!!profileErrors.discord_user_id}
+              maxLength={20}
+            />
+            {profileErrors.discord_user_id && (
+              <ErrorText type="error" fontSize="small">
+                {profileErrors.discord_user_id.message}
+              </ErrorText>
+            )}
+            <HelpText>
+              This ID can be used to mention you on Discord when results of your games are posted. To
+              find it, turn on Developer Mode in Discord under Settings → Advanced. Then, right-click
+              your own name and select Copy User ID.
+            </HelpText>
+          </Field>
 
-        <DropdownWithLabel
-          labelText="Preferred Gaming Platform"
-          placeholder="Select Preferred Gaming Platform"
-          items={platforms}
-          error={!!profileErrors.preferredGamingPlatform}
-          width={dropdownWidth}
-          css={{ width: dropdownWidth }}
-          selectedItem={watchedPlatform}
-          onSelect={(value: string) => setProfileValue("preferredGamingPlatform", value)}
-        />
+          <Field>
+            <EditTextComponent
+              labelText="Phone"
+              inputValue={watchProfile("phone") || ""}
+              onInputValueChange={(value) => setProfileValue("phone", value)}
+              css={{ width: "100%", color: "var(--primary-text)" }}
+              error={!!profileErrors.phone}
+              maxLength={20}
+            />
+          </Field>
 
-        <DropdownWithLabel
-          labelText="Preferred Game Duration"
-          placeholder="Select Preferred Game Duration"
-          items={gameDurations}
-          width={dropdownWidth}
-          error={!!profileErrors.preferredGameDuration}
-          css={{ width: dropdownWidth }}
-          selectedItem={watchedDuration}
-          onSelect={(value: string) => setProfileValue("preferredGameDuration", value)}
-        />
+          <Row>
+            <Field>
+              <DropdownWithLabel
+                labelText="Preferred Gaming Platform"
+                placeholder="Select Preferred Gaming Platform"
+                items={platforms}
+                error={!!profileErrors.preferredGamingPlatform}
+                css={{ width: "100%" }}
+                selectedItem={watchedPlatform}
+                onSelect={(value: string) => setProfileValue("preferredGamingPlatform", value)}
+              />
+            </Field>
+            <Field>
+              <DropdownWithLabel
+                labelText="Preferred Game Duration"
+                placeholder="Select Preferred Game Duration"
+                items={gameDurations}
+                css={{ width: "100%" }}
+                error={!!profileErrors.preferredGameDuration}
+                selectedItem={watchedDuration}
+                onSelect={(value: string) => setProfileValue("preferredGameDuration", value)}
+              />
+            </Field>
+          </Row>
 
-        <CitiesTypeahead
-          labelText="City"
-          selectedItem={watchedCity?.toString() || ""}
-          error={!!profileErrors.city}
-          placeholder="Type the City Name..."
-          css={{ width: "300px" }}
-          width={dropdownWidth}
-          listWidth="500px"
-          onBlur={() => {}}
-          onSelect={(value) => setProfileValue("city", value?.value ? Number(value.value) : null)}
-        />
+          <Row>
+            <Field>
+              <CitiesTypeahead
+                labelText="City"
+                selectedItem={watchedCity?.toString() || ""}
+                error={!!profileErrors.city}
+                placeholder="Type the City Name..."
+                css={{ width: "100%" }}
+                width="100%"
+                listWidth="500px"
+                onBlur={() => {}}
+                onSelect={(value) => setProfileValue("city", value?.value ? Number(value.value) : null)}
+              />
+            </Field>
+            <Field>
+              <CountriesTypeahead
+                labelText="Country"
+                selectedItem={watchedCountry?.toString() || ""}
+                error={!!profileErrors.country}
+                placeholder="Type the Country Name..."
+                css={{ width: "100%" }}
+                width="100%"
+                listWidth="320px"
+                onBlur={() => {}}
+                onSelect={(value) => setProfileValue("country", value?.value ? Number(value.value) : null)}
+              />
+            </Field>
+          </Row>
 
-        <CountriesTypeahead
-          labelText="Country"
-          selectedItem={watchedCountry?.toString() || ""}
-          error={!!profileErrors.country}
-          placeholder="Type the Country Name..."
-          css={{ width: "300px" }}
-          width={dropdownWidth}
-          listWidth="320px"
-          onBlur={() => {}}
-          onSelect={(value) => setProfileValue("country", value?.value ? Number(value.value) : null)}
-        />
-
-        <Button
-          type="submit"
-          disabled={updateUserMutation.isPending}
-          style={{ width: "200px", fontSize: "18px" }}
-        >
-          {updateUserMutation.isPending ? <Spinner size="3" /> : "Update Profile"}
-        </Button>
-      </Form>
+          <SubmitButton
+            type="submit"
+            disabled={updateUserMutation.isPending}
+          >
+            {updateUserMutation.isPending ? <Spinner size="3" /> : <b>Update Profile</b>}
+          </SubmitButton>
+        </Form>
+      </Card>
 
       {/* Password Update Section */}
-      <div style={{ ...formStyles, marginTop: "20px" }}>
-        <h2>Change Password</h2>
+      <Card style={{ marginTop: "20px" }}>
+        <Header>
+          <Title>Change Password</Title>
+        </Header>
 
         {!showPasswordForm ? (
-          <Button
-            onClick={() => setShowPasswordForm(true)}
-            style={{ width: "200px", fontSize: "16px" }}
-          >
+          <SubmitButton onClick={() => setShowPasswordForm(true)}>
             Change Password
-          </Button>
+          </SubmitButton>
         ) : (
           <Form onSubmit={handleSubmitPassword(onSubmitPassword)}>
-            <div style={{ marginBottom: "10px" }}>
-              <label>Current Password</label><br/>
+            <Field>
+              <label>Current Password</label>
               <input
                 type="password"
-                style={{ width: inputWidth, padding: "8px", marginTop: "5px" }}
+                style={{ width: "100%", padding: "8px", marginTop: "5px", borderRadius: "4px", border: "1px solid var(--border)" }}
                 {...registerPassword("currentPassword", { required: "Current password is required" })}
               />
               {passwordErrors.currentPassword && (
-                <Text style={{ color: "red", fontSize: "14px" }}>
+                <ErrorText fontSize="small">
                   {passwordErrors.currentPassword.message}
-                </Text>
+                </ErrorText>
               )}
-            </div>
+            </Field>
 
-            <div style={{ marginBottom: "10px" }}>
-              <label>New Password</label><br/>
+            <Field>
+              <label>New Password</label>
               <input
                 type="password"
-                style={{ width: inputWidth, padding: "8px", marginTop: "5px" }}
+                style={{ width: "100%", padding: "8px", marginTop: "5px", borderRadius: "4px", border: "1px solid var(--border)" }}
                 {...registerPassword("newPassword", {
                   required: "New password is required",
                   minLength: { value: 6, message: "Password must be at least 6 characters" }
                 })}
               />
               {passwordErrors.newPassword && (
-                <Text style={{ color: "red", fontSize: "14px" }}>
+                <ErrorText fontSize="small">
                   {passwordErrors.newPassword.message}
-                </Text>
+                </ErrorText>
               )}
-            </div>
+            </Field>
 
-            <div style={{ marginBottom: "10px" }}>
-              <label>Confirm New Password</label><br/>
+            <Field>
+              <label>Confirm New Password</label>
               <input
                 type="password"
-                style={{ width: inputWidth, padding: "8px", marginTop: "5px" }}
+                style={{ width: "100%", padding: "8px", marginTop: "5px", borderRadius: "4px", border: "1px solid var(--border)" }}
                 {...registerPassword("confirmPassword", {
                   required: "Please confirm your password",
                   validate: (value) => value === watchPassword("newPassword") || "Passwords do not match"
                 })}
               />
               {passwordErrors.confirmPassword && (
-                <Text style={{ color: "red", fontSize: "14px" }}>
+                <ErrorText fontSize="small">
                   {passwordErrors.confirmPassword.message}
-                </Text>
+                </ErrorText>
               )}
-            </div>
+            </Field>
 
-            <div style={{ display: "flex", gap: "10px" }}>
-              <Button
+            <ButtonRow>
+              <SubmitButton
                 type="submit"
                 disabled={updatePasswordMutation.isPending}
-                style={{ width: "150px", fontSize: "16px" }}
               >
-                {updatePasswordMutation.isPending ? <Spinner size="3" /> : "Update Password"}
-              </Button>
+                {updatePasswordMutation.isPending ? <Spinner size="3" /> : <b>Update Password</b>}
+              </SubmitButton>
 
-              <Button
+              <SubmitButton
                 type="button"
                 onClick={() => {
                   setShowPasswordForm(false);
                   resetPasswordForm();
                 }}
-                style={{ width: "100px", fontSize: "16px" }}
               >
                 Cancel
-              </Button>
-            </div>
+              </SubmitButton>
+            </ButtonRow>
           </Form>
         )}
-      </div>
+      </Card>
 
       {/* Messages */}
-      {confirmationMsg && <Text style={{ color: "green", textAlign: "center" }}>{confirmationMsg}</Text>}
-      {errorMsg && <Text style={{ color: "red", textAlign: "center" }}>{errorMsg}</Text>}
-    </div>
+      {confirmationMsg && <SuccessText>{confirmationMsg}</SuccessText>}
+      {errorMsg && <ErrorText style={{ textAlign: "center" }}>{errorMsg}</ErrorText>}
+    </>
   );
 };
 

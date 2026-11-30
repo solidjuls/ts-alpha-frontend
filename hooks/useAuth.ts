@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import authService, {
   LoginRequest,
@@ -6,9 +6,10 @@ import authService, {
   ResetPasswordRequest,
   ResetPasswordConfirmRequest,
   EmailVerifyRequest,
-  EmailVerifyConfirmRequest
+  EmailVerifyConfirmRequest,
+  ProfileResponse
 } from '../services/auth.service';
-import { getToken, getUserFromToken, removeToken, isTokenExpired, UserPayload } from '../utils/cookies';
+import { UserPayload } from '../utils/cookies';
 
 // Query keys
 export const authKeys = {
@@ -17,42 +18,26 @@ export const authKeys = {
   health: () => [...authKeys.all, 'health'] as const,
 };
 
-// Hook for getting user profile from localStorage token
+// Hook for getting user profile via API (validates httpOnly cookie)
 export const useProfile = () => {
-  const [user, setUser] = useState<UserPayload | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data, isLoading, error } = useQuery<ProfileResponse>({
+    queryKey: authKeys.profile(),
+    queryFn: () => authService.getProfile(),
+    retry: false,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
 
-  const checkToken = () => {
-    const token = getToken();
-
-    if (!token) {
-      setUser(null);
-      setIsLoading(false);
-      return;
-    }
-
-    // Check if token is expired
-    if (isTokenExpired(token)) {
-      removeToken();
-      setUser(null);
-      setIsLoading(false);
-      return;
-    }
-
-    // Decode token to get user info
-    const userFromToken = getUserFromToken();
-    setUser(userFromToken);
-    setIsLoading(false);
-  };
-
-  useEffect(() => {
-    checkToken();
-  }, []);
+  const user: UserPayload | null = data ? {
+    id: data.id,
+    name: data.name,
+    mail: data.email,
+    role: data.role,
+  } : null;
 
   return {
     data: user,
     isLoading,
-    error: null,
+    error: error?.response?.status === 401 ? null : error,
   };
 };
 
@@ -61,8 +46,27 @@ export const useLogin = () => {
   return useMutation({
     mutationFn: (credentials: LoginRequest) => authService.login(credentials),
     onSuccess: () => {
-      // Force a full page reload to reset all auth state
-      window.location.href = '/';
+      // Reload current page to reset all auth state
+      window.location.reload();
+    },
+    onError: (error: any) => {
+      console.error('Login failed:', error);
+    },
+  });
+};
+
+// Hook for login mutation with redirect
+export const useLoginWithRedirect = (redirectUrl?: string) => {
+  return useMutation({
+    mutationFn: (credentials: LoginRequest) => authService.login(credentials),
+    onSuccess: () => {
+      if (redirectUrl && redirectUrl !== '/login') {
+        // Redirect to the original page
+        window.location.href = redirectUrl;
+      } else {
+        // Default redirect to homepage
+        window.location.href = '/';
+      }
     },
     onError: (error: any) => {
       console.error('Login failed:', error);
@@ -75,8 +79,8 @@ export const useImpersonate = () => {
   return useMutation({
     mutationFn: (data: ImpersonateRequest) => authService.impersonate(data),
     onSuccess: () => {
-      // Force a full page reload to reset all auth state
-      window.location.href = '/';
+      // Reload current page to reset all auth state
+      window.location.reload();
     },
     onError: (error: any) => {
       console.error('Impersonate failed:', error);
@@ -86,11 +90,23 @@ export const useImpersonate = () => {
 
 // Hook for logout mutation
 export const useLogout = () => {
+  const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: authService.logout,
-    onSuccess: () => {
-      // Force a full page reload to reset all auth state
-      window.location.href = '/login';
+    mutationFn: async () => {
+      console.log('Logout mutation started');
+      const result = await authService.logout();
+      console.log('Logout mutation completed', result);
+      return result;
+    },
+    onSuccess: async () => {
+      console.log('Logout success - invalidating queries and reloading');
+      // Invalidate all auth queries to clear cached profile
+      await queryClient.invalidateQueries({ queryKey: authKeys.all });
+      // Small delay to ensure queries are invalidated
+      await new Promise(resolve => setTimeout(resolve, 100));
+      // Reload current page to reset all auth state
+      window.location.reload();
     },
     onError: (error: any) => {
       console.error('Logout failed:', error);
@@ -169,13 +185,8 @@ export const useIsAuthenticated = () => {
   };
 };
 
-// Hook to get current user info synchronously (for components that need immediate access)
+// Hook to get current user info (uses cached profile query)
 export const useCurrentUser = (): UserPayload | null => {
-  const [user, setUser] = useState<UserPayload | null>(null);
-
-  useEffect(() => {
-    setUser(getUserFromToken());
-  }, []);
-
-  return user;
+  const { data } = useProfile();
+  return data;
 };

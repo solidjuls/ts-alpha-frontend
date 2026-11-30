@@ -3,16 +3,14 @@ import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import styled from "styled-components";
-import { FormattedMessage } from "react-intl";
 import { Spinner } from "@radix-ui/themes";
-import { useLogin, useLogout, useIsAuthenticated } from "../../hooks/useAuth";
+import { useLoginWithRedirect, useLogout, useIsAuthenticated } from "../../hooks/useAuth";
 import { Label } from "components/Label";
 import { Checkbox } from "components/Checkbox";
 import { 
   Page,
   Card,
   Title,
-  SubText,
   Form,
   Field,
   StyledInput,
@@ -26,30 +24,27 @@ import {
 
 
 /* =========================
-   localStorage helpers
+   localStorage helpers (email only — never store passwords)
    ========================= */
 
-const saveCredentials = (mail: string, password: string) => {
+const EMAIL_KEY = "mail";
+
+const saveEmail = (mail: string) => {
   if (typeof window !== "undefined") {
-    localStorage.setItem("mail", mail);
-    localStorage.setItem("password", password);
+    localStorage.setItem(EMAIL_KEY, mail);
   }
 };
 
-const getCredentials = (): { mail: string | null; password: string | null } => {
+const getSavedEmail = (): string | null => {
   if (typeof window !== "undefined") {
-    return {
-      mail: localStorage.getItem("mail"),
-      password: localStorage.getItem("password"),
-    };
+    return localStorage.getItem(EMAIL_KEY);
   }
-  return { mail: null, password: null };
+  return null;
 };
 
-const clearCredentials = () => {
+const clearSavedEmail = () => {
   if (typeof window !== "undefined") {
-    localStorage.removeItem("mail");
-    localStorage.removeItem("password");
+    localStorage.removeItem(EMAIL_KEY);
   }
 };
 
@@ -64,14 +59,15 @@ const LoginFormComponent: React.FC = () => {
   const [saveCred, setSaveCred] = useState<boolean>(true);
   const [validationError, setValidationError] = useState<string>("");
 
-  const loginMutation = useLogin();
+  // Get redirect URL from query parameter
+  const redirectUrl = router.query.redirect as string | undefined;
+  const loginMutation = useLoginWithRedirect(redirectUrl);
   const showRegistrationSuccess = router.query.registered === "1";
 
   useEffect(() => {
-    const credentials = getCredentials();
-    if (credentials.mail && credentials.password) {
-      setMail(credentials.mail);
-      setPwd(credentials.password);
+    const savedEmail = getSavedEmail();
+    if (savedEmail) {
+      setMail(savedEmail);
     }
   }, []);
 
@@ -93,19 +89,18 @@ const LoginFormComponent: React.FC = () => {
     if (!validate()) return;
 
     try {
-      await loginMutation.mutateAsync({ mail: mail.trim(), pwd });
+      await loginMutation.mutateAsync({ mail: mail.trim(), pwd, rememberMe: saveCred });
 
-      if (saveCred) saveCredentials(mail, pwd);
-      else clearCredentials();
+      if (saveCred) saveEmail(mail.trim());
+      else clearSavedEmail();
     } catch (error) {
-      // keep existing behavior; message shown below from mutation error
       console.error("Login error:", error);
     }
   };
 
   const handleRememberMeChange = (checked: boolean) => {
     setSaveCred(checked);
-    if (!checked) clearCredentials();
+    if (!checked) clearSavedEmail();
   };
 
   const errorMessage =
@@ -113,24 +108,14 @@ const LoginFormComponent: React.FC = () => {
     loginMutation.error?.response?.data?.message ||
     loginMutation.error?.message;
 
-  const isEmailNotVerified =
-    loginMutation.error?.response?.data?.code === "EMAIL_NOT_VERIFIED";
-
   return (
     <Card>
       <Title>Login</Title>
 
-      <SubText>
-        <b>
-          If this is your first time using the website, click the{" "}
-          <Link href="/reset-password">Forgot Password</Link> link to create a new password.
-        </b>
-      </SubText>
-
       <Form onSubmit={handleSubmit}>
         <Field>
           <Label htmlFor="mail">
-            <FormattedMessage id="mail" defaultMessage="Email" />
+            Email
           </Label>
           <StyledInput
             type="email"
@@ -144,7 +129,7 @@ const LoginFormComponent: React.FC = () => {
 
         <Field>
           <Label htmlFor="pwd">
-            <FormattedMessage id="password" defaultMessage="Password" />
+            Password
           </Label>
           <StyledPasswordInput
             id="pwd"
@@ -170,11 +155,6 @@ const LoginFormComponent: React.FC = () => {
         {errorMessage && (
           <Message $variant="error">
             {errorMessage}
-            {isEmailNotVerified && (
-              <div style={{ marginTop: 8 }}>
-                <Link href="/email-verify">Click here to verify your email</Link>
-              </div>
-            )}
           </Message>
         )}
 
@@ -183,12 +163,15 @@ const LoginFormComponent: React.FC = () => {
         </PrimaryButton>
 
         <Links>
-          <Link href="/reset-password">Forgot your password?</Link>
-          <Link href="/email-verify">Need to verify your email?</Link>
+          <Link href="/reset-password" passHref>
+            <PrimaryButton>
+              Forgot your password?
+            </PrimaryButton>
+          </Link>
           <Link href="/register" passHref>
-          <PrimaryButton>
-            Create Account
-          </PrimaryButton>
+            <PrimaryButton>
+              Create Account
+            </PrimaryButton>
           </Link>
         </Links>
       </Form>

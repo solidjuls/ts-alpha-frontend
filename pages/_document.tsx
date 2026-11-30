@@ -39,6 +39,13 @@ export default class Document extends NextDocument {
             href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap"
             rel="stylesheet"
           />
+          <link
+            rel="preload"
+            href="/fonts/BigShouldersDisplay.ttf"
+            as="font"
+            type="font/ttf"
+            crossOrigin="anonymous"
+          />
         </Head>
         <body>
           <Main />

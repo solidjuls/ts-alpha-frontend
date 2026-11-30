@@ -3,7 +3,6 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import styled from 'styled-components';
-import { FormattedMessage } from 'react-intl';
 import { Spinner } from '@radix-ui/themes';
 
 import { useImpersonate, useIsAuthenticated } from '../../hooks/useAuth';
@@ -149,7 +148,7 @@ const ImpersonateFormComponent: React.FC = () => {
 
       <FormField>
         <Label htmlFor="email">
-          <FormattedMessage id="mail" defaultMessage="Email" />
+          Email
         </Label>
         <StyledInput
           type="email"

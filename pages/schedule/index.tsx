@@ -115,7 +115,7 @@ const PlayerInfoBox = ({
           {countryUsa && <FlagIcon code={countryUsa} />}
           <Text
             fontSize="medium"
-            strong={getWinnerText(gameWinner as GameWinner) === "USA" ? "bold" : undefined}
+            $strong={getWinnerText(gameWinner as GameWinner) === "USA" ? "bold" : undefined}
           >
             {nameUsa}
           </Text>
@@ -125,7 +125,7 @@ const PlayerInfoBox = ({
           {countryUssr && <FlagIcon code={countryUssr} />}
           <Text
             fontSize="medium"
-            strong={getWinnerText(gameWinner as GameWinner) === "USSR" ? "bold" : undefined}
+            $strong={getWinnerText(gameWinner as GameWinner) === "USSR" ? "bold" : undefined}
           >
             {nameUssr}
           </Text>
@@ -189,7 +189,7 @@ const ScheduleRow = ({ schedule, isAdmin, userId, onDelete, isDeleting }: {
 
   return (
     <Flex>
-      <PlayerInfo status={getVariant(schedule)}>
+      <PlayerInfo $status={getVariant(schedule)}>
         <ColumnUnstyledLink
           href={resolveLink({
             gameResultsId: schedule.gameResultsId,
@@ -362,7 +362,7 @@ const Schedule = () => {
   const handleDeleteSchedule = async (id: string) => {
     setDeletingId(id);
     try {
-      await deleteScheduleMutation.mutateAsync(id);
+      await deleteScheduleMutation.mutateAsync({ id, tournamentId: currentTournament?.id });
     } catch (error) {
       console.error("Failed to delete schedule:", error);
     } finally {

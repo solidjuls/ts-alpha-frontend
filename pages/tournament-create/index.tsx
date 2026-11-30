@@ -174,7 +174,7 @@ const TournamentCreate = () => {
             {/* Tournament Type Toggle */}
             <Field>
               <DropdownWithLabel
-                labelText="tournamentType"
+                labelText="Tournament Type"
                 items={tournamentTypeOptions}
                 error={false}
                 css={{ width: "100%" }}
@@ -186,7 +186,7 @@ const TournamentCreate = () => {
 
             <Field>
               <EditTextComponent
-                labelText="tournamentName"
+                labelText="Tournament Name"
                 inputValue={form.tournamentName.value || ""}
                 onInputValueChange={(value) => onInputValueChange("tournamentName", value)}
                 css={{ width: "100%" }}
@@ -200,7 +200,7 @@ const TournamentCreate = () => {
               <>
                 <Field>
                   <DropdownWithLabel
-                    labelText="statusId"
+                    labelText="Status"
                     items={statusIds}
                     error={form.statusId.error}
                     css={{ width: "100%" }}
@@ -212,7 +212,7 @@ const TournamentCreate = () => {
 
                 <Field>
                   <UserTypeahead
-                    labelText="admins"
+                    labelText="Admins"
                     selectedItem={form.admins.value || ""}
                     error={form.admins.error}
                     placeholder="Type the Admin Name..."
@@ -231,7 +231,7 @@ const TournamentCreate = () => {
               <>
                 <Field>
                   <DropdownWithLabel
-                    labelText="parentTournament"
+                    labelText="Parent Tournament"
                     items={parentTournamentOptions}
                     error={!parentTournamentId && !!errorMsg}
                     css={{ width: "100%" }}
@@ -245,7 +245,7 @@ const TournamentCreate = () => {
 
             <Field>
               <DateComponent
-                labelText="startingDate"
+                labelText="Starting Date"
                 inputValue={formattedDate}
                 onInputValueChange={(value) => onInputValueChange("startingDate", value)}
               />
@@ -253,7 +253,7 @@ const TournamentCreate = () => {
 
             <Field>
               <EditTextAreaComponent
-                labelText="tournamentDescription"
+                labelText="Description"
                 inputValue={form.description.value || ""}
                 onInputValueChange={(value) => onInputValueChange("description", value)}
                 css={{ width: "100%", height: "200px", borderColor: "var(--border)", color: "var(--primary-text)" }}

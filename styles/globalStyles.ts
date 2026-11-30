@@ -2,6 +2,13 @@ import { createGlobalStyle } from 'styled-components';
 import { media } from "theme";
 
 const GlobalStyles = createGlobalStyle`
+  @font-face {
+    font-family: 'Big Shoulders Display';
+    src: url('/fonts/BigShouldersDisplay.ttf') format('truetype');
+    font-weight: 100 900;
+    font-display: block;
+  }
+
   :root {
     /* ============================
        Core Brand Colors
@@ -44,6 +51,8 @@ const GlobalStyles = createGlobalStyle`
       "Helvetica Neue", sans-serif;
 
     --font-mono: "IBM Plex Mono", "JetBrains Mono", monospace;
+
+    --font-display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
   }
 
   /* ============================
@@ -402,7 +411,18 @@ const GlobalStyles = createGlobalStyle`
 
   /* ============================
     Mobile Styles
-  ============================ */ 
+  ============================ */
+
+  /* ============================
+    Hide Netlify Badge
+  ============================ */
+    .nl-wrap,
+    .nl-badge,
+    .nl-card,
+    [id*="nl-badge"],
+    [id*="nl-card"] {
+      display: none !important;
+    }
 
 `;
 

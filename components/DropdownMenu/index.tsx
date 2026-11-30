@@ -34,7 +34,7 @@ const DropdownMenu = ({
 
   return (
     <Root>
-      <DynamicStyledTrigger width={width} hasError={error}>
+      <DynamicStyledTrigger width={width} $hasError={error}>
         <TriggerContainer>
           <SelectedItemDiv>
             <StyledSpan>

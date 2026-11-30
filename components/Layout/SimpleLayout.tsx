@@ -1,8 +1,6 @@
 import React from "react";
-import { Navigation } from "components/Sidebar/Sidebar";
 import {
   LayoutContainer,
-  Header,
   MainContent,
   PageHeader,
   PageTitle,
@@ -27,10 +25,6 @@ const SimpleLayout: React.FC<SimpleLayoutProps> = ({
 }) => {
   return (
     <LayoutContainer className={className}>
-      <Header>
-        <Navigation />
-      </Header>
-      
       <MainContent>
         {(title || subtitle) && (
           <PageHeader>
@@ -38,12 +32,12 @@ const SimpleLayout: React.FC<SimpleLayoutProps> = ({
             {subtitle && <PageSubtitle>{subtitle}</PageSubtitle>}
           </PageHeader>
         )}
-        
+
         <ContentSection>
           {children}
         </ContentSection>
       </MainContent>
-      
+
       <Footer>
         <FooterText>
           &copy; {new Date().getFullYear()} Twilight-Struggle.com | All rights reserved.

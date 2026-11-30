@@ -1,9 +1,9 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { FormattedMessage } from "react-intl";
 import { Spinner } from "@radix-ui/themes";
+import ReCAPTCHA from "react-google-recaptcha";
 import { useCreateUser } from "hooks/useUsers";
 import { Label } from "components/Label";
 import { DropdownWithLabel } from "components/EditFormComponents";
@@ -23,6 +23,7 @@ import {
   StyledInput,
   StyledPasswordInput,
   HelpText,
+  RecaptchaWrapper,
   SubmitButton,
   FooterRow,
   InlineLink,
@@ -31,8 +32,11 @@ import {
   AlertTitle
 } from "styles/register.styled";
 
+const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "";
+
 const RegisterFormComponent: React.FC = () => {
   const router = useRouter();
+  const recaptchaRef = useRef<ReCAPTCHA>(null);
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -79,6 +83,10 @@ const RegisterFormComponent: React.FC = () => {
       errors.push("Passwords do not match");
     }
 
+    if (recaptchaSiteKey && !recaptchaRef.current?.getValue()) {
+      errors.push("Please complete the reCAPTCHA");
+    }
+
     setValidationErrors(errors);
     return errors.length === 0;
   };
@@ -88,6 +96,8 @@ const RegisterFormComponent: React.FC = () => {
     if (!validateForm()) return;
 
     try {
+      const recaptchaToken = recaptchaRef.current?.getValue() || undefined;
+
       await createMutation.mutateAsync({
         first_name: formData.firstName.trim(),
         last_name: formData.lastName.trim(),
@@ -100,9 +110,11 @@ const RegisterFormComponent: React.FC = () => {
         preferredGameDuration: formData.preferredGameDuration.trim() || undefined,
         city: formData.cityId ? Number(formData.cityId) : undefined,
         country: formData.countryId ? Number(formData.countryId) : undefined,
+        recaptchaToken,
       });
       router.push("/login?registered=1");
     } catch (error) {
+      recaptchaRef.current?.reset();
       console.error("Registration error:", error);
     }
   };
@@ -130,7 +142,7 @@ const RegisterFormComponent: React.FC = () => {
         <Row>
           <Field>
             <Label htmlFor="firstName">
-              <FormattedMessage id="firstName" defaultMessage="First Name" />
+              First Name
             </Label>
             <StyledInput
               type="text"
@@ -144,7 +156,7 @@ const RegisterFormComponent: React.FC = () => {
 
           <Field>
             <Label htmlFor="lastName">
-              <FormattedMessage id="lastName" defaultMessage="Last Name" />
+              Last Name
             </Label>
             <StyledInput
               type="text"
@@ -159,7 +171,7 @@ const RegisterFormComponent: React.FC = () => {
 
         <Field>
           <Label htmlFor="email">
-            <FormattedMessage id="email" defaultMessage="Email" />
+            Email
           </Label>
           <StyledInput
             type="email"
@@ -173,7 +185,7 @@ const RegisterFormComponent: React.FC = () => {
 
         <Field>
           <Label htmlFor="playdek_name">
-            <FormattedMessage id="playdeckName" defaultMessage="Playdek Name" />
+            Playdek Name
           </Label>
           <StyledInput
             type="text"
@@ -187,7 +199,7 @@ const RegisterFormComponent: React.FC = () => {
 
         <Field>
           <Label htmlFor="password">
-            <FormattedMessage id="password" defaultMessage="Password" />
+            Password
           </Label>
           <StyledPasswordInput
             id="password"
@@ -203,7 +215,7 @@ const RegisterFormComponent: React.FC = () => {
 
         <Field>
           <Label htmlFor="confirmPassword">
-            <FormattedMessage id="confirmPassword" defaultMessage="Confirm Password" />
+            Confirm Password
           </Label>
           <StyledPasswordInput
             id="confirmPassword"
@@ -218,7 +230,7 @@ const RegisterFormComponent: React.FC = () => {
 
         <Field>
           <Label>
-            <FormattedMessage id="country" defaultMessage="Country" /> *
+            Country *
           </Label>
           <CountrySearchTypeahead
             placeholder="Search Countries..."
@@ -234,7 +246,7 @@ const RegisterFormComponent: React.FC = () => {
 
         <Field>
           <Label>
-            <FormattedMessage id="city" defaultMessage="City" /> *
+            City *
           </Label>
           <CitySearchTypeahead
             placeholder="Search Cities..."
@@ -250,7 +262,7 @@ const RegisterFormComponent: React.FC = () => {
 
         <Field>
           <Label htmlFor="phone">
-            <FormattedMessage id="phone" defaultMessage="Phone Number" />
+            Phone Number
           </Label>
           <StyledInput
             type="tel"
@@ -295,6 +307,18 @@ const RegisterFormComponent: React.FC = () => {
               ))}
             </AlertList>
           </Alert>
+        )}
+
+        {recaptchaSiteKey && (
+          <RecaptchaWrapper>
+            <ReCAPTCHA
+              ref={recaptchaRef}
+              sitekey={recaptchaSiteKey}
+              onExpired={() => {
+                if (validationErrors.length > 0) setValidationErrors([]);
+              }}
+            />
+          </RecaptchaWrapper>
         )}
 
         <SubmitButton type="submit" disabled={createMutation.isPending}>

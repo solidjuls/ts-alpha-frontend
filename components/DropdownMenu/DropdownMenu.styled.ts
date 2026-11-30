@@ -31,7 +31,7 @@ export const StyledItem = styled(DropdownMenu.Item)`
    ========================= */
 
 interface StyledTriggerProps {
-  hasError?: boolean;
+  $hasError?: boolean;
 }
 
 export const StyledTrigger = styled(DropdownMenu.Trigger)<StyledTriggerProps>`
@@ -43,8 +43,8 @@ export const StyledTrigger = styled(DropdownMenu.Trigger)<StyledTriggerProps>`
   display: flex;
   align-items: center;
 
-  ${({ hasError }) =>
-    hasError &&
+  ${({ $hasError }) =>
+    $hasError &&
     `
       border-color: var(--ussr);
     `}

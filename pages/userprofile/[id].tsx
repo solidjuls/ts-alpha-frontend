@@ -4,7 +4,7 @@ import { Spinner } from "@radix-ui/themes";
 import { useUserById } from "hooks/useUsers";
 import { useGamesByUsers } from "hooks/useGames";
 import { dateFormat } from "utils/dates";
-import { ResultsPanel } from "components/Homepage/Homepage";
+import { ResultsPanel } from "components/Results/Results";
 import { UserDetail } from "services/users.service";
 import { useParams } from "next/navigation";
 import ProtectedRoute from "components/ProtectedRoute";
@@ -58,8 +58,8 @@ const UserProfile = () => {
   const id = params?.id as string;
 
   const [currentPage, setCurrentPage] = useState(1);
-  const { data: userData, isLoading: userLoading, error: userError } = useUserById(id);
-  const { data: gamesData, isLoading: gamesLoading, error: gamesError } = useGamesByUsers([id], currentPage, PAGE_SIZE);
+  const { data: userData, isPending: userPending, error: userError } = useUserById(id);
+  const { data: gamesData, isPending: gamesPending, error: gamesError } = useGamesByUsers([id], currentPage, PAGE_SIZE);
   // call the rating history endpoint
   
   const totalPages = gamesData ? Math.ceil(gamesData.totalRows / PAGE_SIZE) : 1;
@@ -81,8 +81,8 @@ const UserProfile = () => {
   return (
     <>
       <DetailContainer>
-        <ProfileContainer userLoading={userLoading}>
-          {userLoading || !userData ? <Spinner size="3" /> : <UserProfileContent {...userData} />}
+        <ProfileContainer userLoading={userPending}>
+          {userPending || !userData ? <Spinner size="3" /> : <UserProfileContent {...userData} />}
         </ProfileContainer>
       </DetailContainer>
       <DetailContainer backButton={false}>
@@ -96,7 +96,7 @@ const UserProfile = () => {
           Recent Games
           {gamesError ? (
             <div>Error Loading Recent Games</div>
-          ) : gamesLoading || !gamesData ? (
+          ) : gamesPending || !gamesData ? (
             <Spinner size="3" />
           ) : (
             <>

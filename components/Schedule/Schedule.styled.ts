@@ -31,7 +31,7 @@ export const ResultsStyleWrapper = styled.div`
 `;
 
 interface PlayerInfoProps {
-  status?: "played" | "default" | "firstAlert" | "secondAlert" | "duedate";
+  $status?: "played" | "default" | "firstAlert" | "secondAlert" | "duedate";
 }
 
 /**
@@ -54,7 +54,7 @@ export const PlayerInfo = styled.div<PlayerInfoProps>`
 
   /* theme-aligned background tints */
   background-color: ${(props) => {
-    switch (props.status) {
+    switch (props.$status) {
       case "played":
         /* Calm resolution (USA) */
         return "var(--usa-half)";

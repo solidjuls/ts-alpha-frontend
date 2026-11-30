@@ -1,4 +1,3 @@
-import { FormattedMessage } from "react-intl";
 import { SignOutButton } from "./SignOutLink.styled";
 import { useRouter } from "next/router";
 import { useLogout } from "hooks/useAuth";
@@ -18,7 +17,7 @@ export const SignOutLink = () => {
 
   return (
     <SignOutButton onClick={handleSignOut}>
-      <FormattedMessage id="signOut" defaultMessage="Sign Out" />
+      Sign Out
     </SignOutButton>
   );
 };

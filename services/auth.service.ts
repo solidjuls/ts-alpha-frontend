@@ -4,6 +4,7 @@ import { getToken, setToken, removeToken } from '../utils/cookies';
 // Create axios instance for NestJS backend
 const authApi = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4002/api',
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -38,6 +39,7 @@ authApi.interceptors.response.use(
 export interface LoginRequest {
   mail: string;
   pwd: string;
+  rememberMe?: boolean;
 }
 
 export interface ImpersonateRequest {
@@ -121,13 +123,18 @@ export const authService = {
 
   // Logout user
   logout: async (): Promise<{ success: boolean }> => {
-    removeToken();
-    // Optionally call backend to invalidate session (if needed)
+    // Call backend to invalidate session and clear httpOnly cookie
     try {
-      await authApi.post('/auth/logout');
-    } catch {
-      // Ignore errors - token is already removed locally
+      const response = await authApi.post('/auth/logout');
+      console.log('Backend logout response:', response.data);
+    } catch (error: any) {
+      console.error('Backend logout failed:', error);
+      console.error('Error response:', error.response?.data);
+      console.error('Error status:', error.response?.status);
     }
+    
+    // Remove token from localStorage
+    removeToken();
 
     return { success: true };
   },
