@@ -190,7 +190,7 @@ const Homepage: React.FC = () => {
           <Card>
             <CardBody>
               {homepageData?.topVideos?.map((video, index) => (
-                <VideoCard key={index}>
+                <VideoCard key={index} href={video.videoURL} target="_blank" rel="noopener noreferrer">
                   <VideoMetaRow>
                     <VideoMonoText>{video.tournamentName}</VideoMonoText>
                     <VideoMonoText>{dateFormat(new Date(video.gameDate))}</VideoMonoText>
@@ -207,9 +207,7 @@ const Homepage: React.FC = () => {
                         <Text fontSize="medium">{video.ussrPlayer}</Text>
                       </VideoPlayerInline>
                     </VideoMatchup>
-                    <VideoLink href={video.videoURL} target="_blank" rel="noopener noreferrer">
-                      View →
-                    </VideoLink>
+                    <VideoLink>View →</VideoLink>
                   </div>
                 </VideoCard>
               ))}

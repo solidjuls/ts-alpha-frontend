@@ -332,19 +332,31 @@ export const VideoListWrapper = styled.div`
   gap: 10px;
 `;
 
-export const VideoCard = styled.div`
+export const VideoCard = styled.a`
   background-color: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 12px;
   margin-bottom: 8px;
   box-shadow: var(--shadow-soft);
   color: var(--primary-text);
+  text-decoration: none !important;
 
   padding: 10px 12px;
 
   display: flex;
   flex-direction: column;
   gap: 8px;
+
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    border-color: var(--ussr);
+    background-color: var(--ussr);
+    color: var(--alt-text);
+    text-decoration: none !important;
+  }
 `;
 
 export const VideoMetaRow = styled.div`
@@ -383,15 +395,10 @@ export const VideoVsText = styled.span`
   margin: 0 2px;
 `;
 
-export const VideoLink = styled.a`
+export const VideoLink = styled.span`
   font-size: 13px;
   font-weight: 600;
   color: var(--usa);
-  text-decoration: none;
   white-space: nowrap;
-
-  &:hover {
-    color: var(--ussr);
-    text-decoration: underline;
-  }
+  margin-left: auto;
 `;
