@@ -110,6 +110,7 @@ export const CardBody = styled.div`
 export const ColumnSection = styled.div`
   display: flex;
   flex-direction: column;
+  height: 100%;
 
   > ${Card} {
     flex: 1;
@@ -335,6 +336,7 @@ export const VideoCard = styled.div`
   background-color: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 12px;
+  margin-bottom: 8px;
   box-shadow: var(--shadow-soft);
   color: var(--primary-text);
 
