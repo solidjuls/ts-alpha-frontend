@@ -5,8 +5,6 @@ import authService, {
   ImpersonateRequest,
   ResetPasswordRequest,
   ResetPasswordConfirmRequest,
-  EmailVerifyRequest,
-  EmailVerifyConfirmRequest,
   ProfileResponse
 } from '../services/auth.service';
 import { UserPayload } from '../utils/cookies';
@@ -114,16 +112,6 @@ export const useLogout = () => {
   });
 };
 
-// // Hook for password reset request
-// export const useResetPasswordRequest = () => {
-//   return useMutation({
-//     mutationFn: (data: ResetPasswordRequest) => authService.resetPasswordRequest(data),
-//     onError: (error: any) => {
-//       console.error('Password reset request failed:', error);
-//     },
-//   });
-// };
-
 // Hook for health check
 export const useAuthHealth = () => {
   return useQuery({
@@ -131,26 +119,6 @@ export const useAuthHealth = () => {
     queryFn: authService.healthCheck,
     retry: 3,
     staleTime: 1000 * 60 * 2, // 2 minutes
-  });
-};
-
-// Hook for email verification request mutation
-export const useEmailVerificationRequest = () => {
-  return useMutation({
-    mutationFn: (data: EmailVerifyRequest) => authService.requestEmailVerification(data),
-    onError: (error: any) => {
-      console.error('Email verification request failed:', error);
-    },
-  });
-};
-
-// Hook for email verification confirmation mutation
-export const useEmailVerificationConfirm = () => {
-  return useMutation({
-    mutationFn: (data: EmailVerifyConfirmRequest) => authService.confirmEmailVerification(data),
-    onError: (error: any) => {
-      console.error('Email verification confirmation failed:', error);
-    },
   });
 };
 

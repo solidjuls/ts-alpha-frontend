@@ -163,7 +163,7 @@ const LoginFormComponent: React.FC = () => {
         </PrimaryButton>
 
         <Links>
-          <Link href="/reset-password" passHref>
+          <Link href="/forgot-password" passHref>
             <PrimaryButton>
               Forgot your password?
             </PrimaryButton>

@@ -75,19 +75,6 @@ export interface ResetPasswordConfirmResponse {
   message: string;
 }
 
-export interface EmailVerifyRequest {
-  email: string;
-}
-
-export interface EmailVerifyConfirmRequest {
-  token: string;
-}
-
-export interface EmailVerifyResponse {
-  success: boolean;
-  message: string;
-}
-
 export interface ProfileResponse {
   id: string;
   email: string;
@@ -154,18 +141,6 @@ export const authService = {
   // Confirm password reset (set new password)
   resetPasswordConfirm: async (data: ResetPasswordConfirmRequest): Promise<ResetPasswordConfirmResponse> => {
     const response = await authApi.post('/auth/reset-password', data);
-    return response.data;
-  },
-
-  // Request email verification
-  requestEmailVerification: async (data: EmailVerifyRequest): Promise<EmailVerifyResponse> => {
-    const response = await authApi.post('/auth/email-verify', data);
-    return response.data;
-  },
-
-  // Confirm email verification
-  confirmEmailVerification: async (data: EmailVerifyConfirmRequest): Promise<EmailVerifyResponse> => {
-    const response = await authApi.post('/auth/email-verify/confirm', data);
     return response.data;
   },
 

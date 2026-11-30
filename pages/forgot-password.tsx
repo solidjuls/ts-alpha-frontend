@@ -3,26 +3,30 @@ import Head from "next/head";
 import Link from "next/link";
 import { Spinner } from "@radix-ui/themes";
 import { Label } from "components/Label";
-import { useEmailVerificationRequest } from "../hooks/useAuth";
+import { useResetPasswordRequest } from "../hooks/useAuth";
 import { 
-  Page,
-  Card,
-  Title,
+  ResetContainer,
+  ResetCard,
+  FormTitle,
+  FormField,
   InfoText,
   Form,
-  FormField,
   StyledInput,
   PrimaryButton,
   BackLink,
   Message
- } from "styles/emailVerify.styled";
+} from "styles/resetPassword.styled";
 
-const EmailVerifyFormComponent: React.FC = () => {
+/* =========================
+   Reset Password Form
+   ========================= */
+
+const ResetPasswordFormComponent: React.FC = () => {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
 
-  const emailVerificationMutation = useEmailVerificationRequest();
+  const resetPasswordMutation = useResetPasswordRequest();
 
   const validate = (): boolean => {
     if (!email.trim()) {
@@ -49,7 +53,7 @@ const EmailVerifyFormComponent: React.FC = () => {
     setMessage("");
 
     try {
-      const result = await emailVerificationMutation.mutateAsync({ email: email.trim() });
+      const result = await resetPasswordMutation.mutateAsync({ mail: email.trim() });
 
       if (result.success) {
         setMessage(result.message);
@@ -60,7 +64,7 @@ const EmailVerifyFormComponent: React.FC = () => {
         setIsSuccess(false);
       }
     } catch (error: any) {
-      console.error("Email verification request error:", error);
+      console.error("Password reset request error:", error);
 
       if (error.response?.data?.message) setMessage(error.response.data.message);
       else if (error.message) setMessage(error.message);
@@ -71,13 +75,10 @@ const EmailVerifyFormComponent: React.FC = () => {
   };
 
   return (
-    <Card>
-      <Title>Email Verification</Title>
+    <ResetCard>
+      <FormTitle>Reset Password</FormTitle>
 
-      <InfoText>
-        Enter your email address to receive a verification link. You must verify your email before you can
-        log in to your account.
-      </InfoText>
+      <InfoText>Enter your email address to receive a password reset link.</InfoText>
 
       <Form onSubmit={handleSubmit}>
         <FormField>
@@ -87,7 +88,7 @@ const EmailVerifyFormComponent: React.FC = () => {
             id="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            disabled={emailVerificationMutation.isPending}
+            disabled={resetPasswordMutation.isPending}
             placeholder="Enter your email address"
             required
           />
@@ -95,32 +96,35 @@ const EmailVerifyFormComponent: React.FC = () => {
 
         {message && <Message $variant={isSuccess ? "success" : "error"}>{message}</Message>}
 
-        <PrimaryButton type="submit" disabled={emailVerificationMutation.isPending}>
-          {emailVerificationMutation.isPending ? <Spinner size="3" /> : <b>Send Verification Email</b>}
+        <PrimaryButton type="submit" disabled={resetPasswordMutation.isPending}>
+          {resetPasswordMutation.isPending ? <Spinner size="3" /> : <b>Send Reset Link</b>}
         </PrimaryButton>
       </Form>
 
       <BackLink>
         <Link href="/login">Back to Login</Link>
       </BackLink>
-    </Card>
+    </ResetCard>
   );
 };
 
+/* =========================
+   Page
+   ========================= */
 
-const EmailVerifyPage: React.FC = () => {
+const ResetPasswordPage: React.FC = () => {
   return (
     <>
       <Head>
-        <title>Email Verification - Twilight Struggle</title>
-        <meta name="description" content="Verify your email address to access your account." />
+        <title>Reset Password - Twilight Struggle</title>
+        <meta name="description" content="Reset your password" />
       </Head>
 
-      <Page>
-        <EmailVerifyFormComponent />
-      </Page>
+      <ResetContainer>
+        <ResetPasswordFormComponent />
+      </ResetContainer>
     </>
   );
 };
 
-export default EmailVerifyPage;
+export default ResetPasswordPage;

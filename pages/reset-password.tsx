@@ -1,130 +1,178 @@
-import React, { useState } from "react";
-import Head from "next/head";
-import Link from "next/link";
-import { Spinner } from "@radix-ui/themes";
-import { Label } from "components/Label";
-import { useResetPasswordRequest } from "../hooks/useAuth";
-import { 
+import React, { useState } from 'react';
+import Head from 'next/head';
+import Link from 'next/link';
+import { useRouter } from 'next/router';
+import styled from 'styled-components';
+import { Spinner } from '@radix-ui/themes';
+import { Button } from 'components/Button';
+import { Label } from 'components/Label';
+import { PasswordInput } from 'components/Input';
+import { useResetPasswordConfirm } from '../hooks/useAuth';
+import {
   ResetContainer,
   ResetCard,
   FormTitle,
   FormField,
   InfoText,
-  Form,
-  StyledInput,
-  PrimaryButton,
   BackLink,
-  Message
+  SuccessBanner,
+  PasswordRequirements,
+  ErrorMessage
 } from "styles/resetPassword.styled";
 
-/* =========================
-   Reset Password Form
-   ========================= */
+const StyledPasswordInput = styled(PasswordInput)`
+  width: 100%;
+  margin-top: 5px;
+`;
 
-const ResetPasswordFormComponent: React.FC = () => {
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
+const ResetPasswordConfirmPage: React.FC = () => {
+  const router = useRouter();
+  const { token } = router.query;
+
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [message, setMessage] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
 
-  const resetPasswordMutation = useResetPasswordRequest();
+  const resetPasswordMutation = useResetPasswordConfirm();
 
   const validate = (): boolean => {
-    if (!email.trim()) {
-      setMessage("Email is required");
-      setIsSuccess(false);
+    if (!newPassword) {
+      setMessage('New password is required');
       return false;
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email.trim())) {
-      setMessage("Please enter a valid email address");
-      setIsSuccess(false);
+    if (newPassword.length < 8) {
+      setMessage('Password must be at least 8 characters long');
       return false;
     }
 
-    setMessage("");
+    if (newPassword !== confirmPassword) {
+      setMessage('Passwords do not match');
+      return false;
+    }
+
+    setMessage('');
     return true;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
 
-    setMessage("");
+    if (!validate()) return;
+    if (!token || typeof token !== 'string') {
+      setMessage('Invalid reset link');
+      return;
+    }
 
     try {
-      const result = await resetPasswordMutation.mutateAsync({ mail: email.trim() });
+      const result = await resetPasswordMutation.mutateAsync({
+        token,
+        newPassword,
+        confirmPassword,
+      });
 
       if (result.success) {
-        setMessage(result.message);
         setIsSuccess(true);
-        setEmail("");
+        setMessage(result.message);
+        router.push('/');
       } else {
         setMessage(result.message);
-        setIsSuccess(false);
       }
     } catch (error: any) {
-      console.error("Password reset request error:", error);
-
-      if (error.response?.data?.message) setMessage(error.response.data.message);
-      else if (error.message) setMessage(error.message);
-      else setMessage("An error occurred. Please try again later.");
-
-      setIsSuccess(false);
+      console.error('Password reset error:', error);
+      if (error.response?.data?.message) {
+        setMessage(error.response.data.message);
+      } else {
+        setMessage('An error occurred. Please try again.');
+      }
     }
   };
 
-  return (
-    <ResetCard>
-      <FormTitle>Reset Password</FormTitle>
+  if (isSuccess) {
+    return (
+      <>
+        <Head>
+          <title>Password Reset - Twilight Struggle</title>
+          <meta name="description" content="Reset your password" />
+        </Head>
+        <ResetContainer>
+          <ResetCard>
+            <FormTitle>Password Reset</FormTitle>
+            <SuccessBanner>{message || 'Your password has been reset successfully!'}</SuccessBanner>
+            <InfoText>
+              You can now log in with your new password.
+            </InfoText>
+            <Link href="/login" passHref>
+              <Button style={{ backgroundColor: '#16a34a' }}>
+                <b>Go to Login</b>
+              </Button>
+            </Link>
+          </ResetCard>
+        </ResetContainer>
+      </>
+    );
+  }
 
-      <InfoText>Enter your email address to receive a password reset link.</InfoText>
-
-      <Form onSubmit={handleSubmit}>
-        <FormField>
-          <Label htmlFor="email">Email Address</Label>
-          <StyledInput
-            type="email"
-            id="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            disabled={resetPasswordMutation.isPending}
-            placeholder="Enter your email address"
-            required
-          />
-        </FormField>
-
-        {message && <Message $variant={isSuccess ? "success" : "error"}>{message}</Message>}
-
-        <PrimaryButton type="submit" disabled={resetPasswordMutation.isPending}>
-          {resetPasswordMutation.isPending ? <Spinner size="3" /> : <b>Send Reset Link</b>}
-        </PrimaryButton>
-      </Form>
-
-      <BackLink>
-        <Link href="/login">Back to Login</Link>
-      </BackLink>
-    </ResetCard>
-  );
-};
-
-/* =========================
-   Page
-   ========================= */
-
-const ResetPasswordPage: React.FC = () => {
   return (
     <>
       <Head>
         <title>Reset Password - Twilight Struggle</title>
-        <meta name="description" content="Reset your password" />
+        <meta name="description" content="Set your new password" />
       </Head>
 
       <ResetContainer>
-        <ResetPasswordFormComponent />
+        <ResetCard>
+          <FormTitle>Set New Password</FormTitle>
+
+          <InfoText>
+            Enter your new password below.
+          </InfoText>
+
+          <form onSubmit={handleSubmit} style={{ width: '100%' }}>
+            <FormField>
+              <Label htmlFor="newPassword">New Password</Label>
+              <StyledPasswordInput
+                id="newPassword"
+                value={newPassword}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewPassword(e.target.value)}
+                disabled={resetPasswordMutation.isPending}
+                required
+              />
+              <PasswordRequirements>
+                Password must be at least 8 characters long
+              </PasswordRequirements>
+            </FormField>
+
+            <FormField>
+              <Label htmlFor="confirmPassword">Confirm Password</Label>
+              <StyledPasswordInput
+                id="confirmPassword"
+                value={confirmPassword}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setConfirmPassword(e.target.value)}
+                disabled={resetPasswordMutation.isPending}
+                required
+              />
+            </FormField>
+
+            {message && <ErrorMessage>{message}</ErrorMessage>}
+
+            <Button
+              type="submit"
+              disabled={resetPasswordMutation.isPending}
+              style={{ width: '100%', marginBottom: '15px' }}
+            >
+              {resetPasswordMutation.isPending ? <Spinner size="3" /> : <b>Reset Password</b>}
+            </Button>
+          </form>
+
+          <BackLink>
+            <Link href="/login">Back to Login</Link>
+          </BackLink>
+        </ResetCard>
       </ResetContainer>
     </>
   );
 };
 
-export default ResetPasswordPage;
+export default ResetPasswordConfirmPage;
