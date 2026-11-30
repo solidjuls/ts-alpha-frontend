@@ -103,7 +103,7 @@ const Chart: React.FC<ChartProps> = ({ ratingHistory, ratingLoading, ratingError
 
   const handleClick = (data: any) => {
     if (data?.activePayload?.[0]?.payload?.gameId) {
-      router.push(`/games/${data.activePayload[0].payload.gameId}`);
+      router.push(`/games?id=${data.activePayload[0].payload.gameId}`);
     }
   };
 

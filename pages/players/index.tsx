@@ -76,7 +76,7 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({ data }) => {
 
 const PlayerRow: React.FC<PlayerRowProps> = ({ index, player }) => {
   return (
-    <UnstyledLink key={index} href={`/userprofile/${player.id}`} passHref>
+    <UnstyledLink key={index} href={`/profile?id=${player.id}`} passHref>
       <StyledCardRow className="card card--clickable">
         <Flex style={{ gap: '8px' }}>
           <CardColumn header="Rank" value={player.rank} />

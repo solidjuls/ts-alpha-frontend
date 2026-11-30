@@ -36,7 +36,7 @@ import {
   AdminButton,
   NumericText,
   MetaSpacer
- } from "../../styles/games.styled";
+ } from "../styles/games.styled";
  import { DangerButton } from "components/DangerButton/DangerButton";
 
 type GameContentProps = {
@@ -125,7 +125,7 @@ const PlayerName: React.FC<PlayerNameProps> = ({
       <PlayerRow>
         {!isUSSR ? (
           <>
-            <PlayerLink $side="usa" $isWinner={isWinner} href={`/userprofile/${userId}`}>
+            <PlayerLink $side="usa" $isWinner={isWinner} href={`/profile?id=${userId}`}>
               {playerName}
             </PlayerLink>
             <FlagIcon code={countryCode} />
@@ -133,7 +133,7 @@ const PlayerName: React.FC<PlayerNameProps> = ({
         ) : (
           <>
             <FlagIcon code={countryCode} />
-            <PlayerLink $side="ussr" $isWinner={isWinner} href={`/userprofile/${userId}`}>
+            <PlayerLink $side="ussr" $isWinner={isWinner} href={`/profile?id=${userId}`}>
               {playerName}
             </PlayerLink>
           </>

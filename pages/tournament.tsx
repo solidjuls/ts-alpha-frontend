@@ -209,7 +209,7 @@ const TournamentDetail = () => {
   const adminsFormatted = tournament.adminName?.length
   ? tournament.adminName.map((name, index) => (
       <span key={tournament.adminId[index]}>
-        <Link href={`/userprofile/${tournament.adminId[index]}`}>
+        <Link href={`/profile?id=${tournament.adminId[index]}`}>
           {name}
         </Link>
         {index < tournament.adminName.length - 1 && ", "}

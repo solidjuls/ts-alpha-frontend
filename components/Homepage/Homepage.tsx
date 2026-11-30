@@ -112,7 +112,7 @@ const Homepage: React.FC = () => {
             const isUsaWinner = winner === "USA";
             const isUssrWinner = winner === "USSR";
             return (
-              <RecentGameLink key={game.id} href={`/games/${game.id}`}>
+              <RecentGameLink key={game.id} href={`/games?id=${game.id}`}>
                 <RecentGameCard>
                   <RecentGameMetaRow>
                     <RecentGameMonoText>{game.tournamentName}</RecentGameMonoText>
@@ -163,7 +163,7 @@ const Homepage: React.FC = () => {
                 </div>
               ) : (
                 playersData?.results?.map((player, index) => (
-                  <PlayerCard key={player.id} href={`/userprofile/${player.id}`}>
+                  <PlayerCard key={player.id} href={`/profile?id=${player.id}`}>
                     <PlayerRank>{index + 1}</PlayerRank>
                     <PlayerInfo>
                       <PlayerNameText>
@@ -223,7 +223,7 @@ const Homepage: React.FC = () => {
             {homepageData.tournaments
               .filter((t) => t.statusId === 2)
               .map((tournament) => (
-                <TournamentCard key={tournament.id} href={`/tournaments/${tournament.id}`}>
+                <TournamentCard key={tournament.id} href={`/tournament?id=${tournament.id}`}>
                   <TournamentName>{tournament.name}</TournamentName>
                   <TournamentMeta>
                     <StatusBadge $variant="registrationOpen">Registration Open</StatusBadge>

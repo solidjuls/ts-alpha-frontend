@@ -87,7 +87,7 @@ const Forfeits = () => {
                 sortedPlayers.map((player) => (
                   <StyledRow key={player.id}>
                     <PlayerCell>
-                      <Link className="playerName" fontSize="small" href={`/userprofile/${player.id}`} target="_blank">{player.name}</Link>
+                      <Link className="playerName" fontSize="small" href={`/profile?id=${player.id}`} target="_blank">{player.name}</Link>
                     </PlayerCell>
                     <StatCell>
                       <Text fontSize="small">{player.totalForfeits}</Text>

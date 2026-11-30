@@ -59,7 +59,7 @@ const PlayerCell = ({ flag, name, id, place }: PlayerCellProps) => {
       </Medal>
       {flag && <FlagIcon code={flag} />}
       {id ? (
-        <StyledLink href={`/userprofile/${id}`}>
+        <StyledLink href={`/profile?id=${id}`}>
           <PlayerName>{name}</PlayerName>
         </StyledLink>
       ) : (
