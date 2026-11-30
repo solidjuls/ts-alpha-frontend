@@ -303,7 +303,6 @@ export const Main = styled.main`
   max-width: 1180px;
   width: 100%;
   margin: 0 auto;
-  padding: 1rem;
 `;
 
 export const StyledFooter = styled.footer`

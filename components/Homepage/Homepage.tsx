@@ -192,20 +192,22 @@ const Homepage: React.FC = () => {
                 <VideoMonoText>{video.tournamentName}</VideoMonoText>
                 <VideoMonoText>{dateFormat(new Date(video.gameDate))}</VideoMonoText>
               </VideoMetaRow>
-              <VideoMatchup>
-                <VideoPlayerInline>
-                  {video.usaCountryCode && <FlagIcon code={video.usaCountryCode} />}
-                  <Text fontSize="medium">{video.usaPlayer}</Text>
-                </VideoPlayerInline>
-                <VideoVsText>vs</VideoVsText>
-                <VideoPlayerInline>
-                  {video.ussrCountryCode && <FlagIcon code={video.ussrCountryCode} />}
-                  <Text fontSize="medium">{video.ussrPlayer}</Text>
-                </VideoPlayerInline>
-              </VideoMatchup>
-              <VideoLink href={video.videoURL} target="_blank" rel="noopener noreferrer">
-                View →
-              </VideoLink>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                <VideoMatchup>
+                  <VideoPlayerInline>
+                    {video.usaCountryCode && <FlagIcon code={video.usaCountryCode} />}
+                    <Text fontSize="medium">{video.usaPlayer}</Text>
+                  </VideoPlayerInline>
+                  <VideoVsText>vs</VideoVsText>
+                  <VideoPlayerInline>
+                    {video.ussrCountryCode && <FlagIcon code={video.ussrCountryCode} />}
+                    <Text fontSize="medium">{video.ussrPlayer}</Text>
+                  </VideoPlayerInline>
+                </VideoMatchup>
+                <VideoLink href={video.videoURL} target="_blank" rel="noopener noreferrer">
+                  View →
+                </VideoLink>
+              </div>
             </VideoCard>
           ))}
         </ColumnSection>

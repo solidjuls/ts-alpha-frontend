@@ -359,6 +359,7 @@ export const VideoMatchup = styled.div`
   display: flex;
   align-items: center;
   gap: 6px;
+  flex: 1;
 `;
 
 export const VideoPlayerInline = styled.div`
@@ -380,7 +381,6 @@ export const VideoLink = styled.a`
   color: var(--usa);
   text-decoration: none;
   white-space: nowrap;
-  align-self: flex-end;
 
   &:hover {
     color: var(--ussr);
