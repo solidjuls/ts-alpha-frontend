@@ -6,7 +6,6 @@ export const PageWrapper = styled.div`
   width: 100%;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 16px 16px 48px;
 `;
 
 export const Stats = styled.div`
@@ -37,10 +36,31 @@ export const StatValue = styled.strong`
   font-size: 30px;
   line-height: 1;
   font-weight: 800;
+  color: var(--primary-text);
 `;
 
 export const Section = styled.section`
   margin-top: 34px;
+`;
+
+export const PageTitle = styled.h2`
+  font-size: 28px;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--primary-text);
+
+  &::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    background: var(--usa);
+    flex: none;
+  }
 `;
 
 export const SectionHeader = styled.div`
@@ -48,25 +68,6 @@ export const SectionHeader = styled.div`
   align-items: baseline;
   gap: 14px;
   margin-bottom: 14px;
-
-  h2 {
-    font-size: 28px;
-    font-weight: 800;
-    text-transform: uppercase;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-
-    &::before {
-      content: "";
-      width: 18px;
-      height: 18px;
-      border-radius: 3px;
-      background: var(--usa);
-      flex: none;
-    }
-  }
 
   .rule {
     flex: 1;
@@ -109,6 +110,7 @@ export const CardBody = styled.div`
 export const ColumnSection = styled.div`
   display: flex;
   flex-direction: column;
+  height: 100%;
 
   > ${Card} {
     flex: 1;
@@ -186,7 +188,7 @@ export const TournamentCard = styled(Link)`
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(15, 15, 15, 0.08);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
     border-color: var(--usa);
     text-decoration: none;
   }
@@ -279,8 +281,8 @@ export const RecentGameCard = styled.div`
 
   &:hover {
     transform: translateY(-1px);
-    box-shadow: 0 8px 20px rgba(15, 15, 15, 0.08);
-    border-color: rgba(0, 0, 0, 0.12);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    border-color: var(--ussr);
     background-color: var(--ussr);
     color: var(--alt-text);
   }
@@ -321,20 +323,48 @@ export const RecentGameVsText = styled.span`
   margin: 0 2px;
 `;
 
-// Latest Videos styled components (no hover effect, no clickable)
-export const VideoRow = styled.div`
+// Latest Videos styled components
+export const VideoListWrapper = styled.div`
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+`;
+
+export const VideoCard = styled.a`
   background-color: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 12px;
+  margin-bottom: 8px;
   box-shadow: var(--shadow-soft);
+  color: var(--primary-text);
+  text-decoration: none !important;
 
   padding: 10px 12px;
-  margin-bottom: 10px;
 
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 4px 12px;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    border-color: var(--ussr);
+    background-color: var(--ussr);
+    color: var(--alt-text);
+    text-decoration: none !important;
+  }
+`;
+
+export const VideoMetaRow = styled.div`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-left: 4px;
 `;
 
 export const VideoMonoText = styled.span`
@@ -345,14 +375,11 @@ export const VideoMonoText = styled.span`
   color: var(--muted-text);
 `;
 
-export const VideoDateText = styled(VideoMonoText)`
-  text-align: right;
-`;
-
 export const VideoMatchup = styled.div`
   display: flex;
   align-items: center;
   gap: 6px;
+  flex: 1;
 `;
 
 export const VideoPlayerInline = styled.div`
@@ -368,16 +395,10 @@ export const VideoVsText = styled.span`
   margin: 0 2px;
 `;
 
-export const VideoLink = styled.a`
+export const VideoLink = styled.span`
   font-size: 13px;
   font-weight: 600;
   color: var(--usa);
-  text-decoration: none;
   white-space: nowrap;
-  text-align: right;
-
-  &:hover {
-    color: var(--ussr);
-    text-decoration: underline;
-  }
+  margin-left: auto;
 `;
