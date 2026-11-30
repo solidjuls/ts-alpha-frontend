@@ -6,10 +6,10 @@ import { useGamesByUsers } from "hooks/useGames";
 import { dateFormat } from "utils/dates";
 import { ResultsPanel } from "components/Results/Results";
 import { UserDetail } from "services/users.service";
-import { useParams } from "next/navigation";
+import { useRouter } from "next/router";
 import ProtectedRoute from "components/ProtectedRoute";
 import { userRoles } from "utils/constants";
-import { ProfileContainer, RecentGamesContainer, ProfileHeading } from "../../styles/userprofile.styled";
+import { ProfileContainer, RecentGamesContainer, ProfileHeading } from "../styles/userprofile.styled";
 import { Pagination } from "components/Pagination";
 import React, {useState} from "react";
 import { FlagIcon } from "components/FlagIcon";
@@ -54,8 +54,8 @@ const UserProfileContent: React.FC<UserDetail> = (data) => (
 );
 
 const UserProfile = () => {
-  const params = useParams();
-  const id = params?.id as string;
+  const router = useRouter();
+  const id = router.query.id as string;
 
   const [currentPage, setCurrentPage] = useState(1);
   const { data: userData, isPending: userPending, error: userError } = useUserById(id);

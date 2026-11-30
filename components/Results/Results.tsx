@@ -81,7 +81,7 @@ const PlayerInfoBox = ({
 
 const ResultRow = ({ game }: { game: Game }) => {
   return (
-    <UnstyledLink href={`/games/${game.id}`} passHref>
+    <UnstyledLink href={`/games?id=${game.id}`} passHref>
       <PlayerCard>
         <ResultMetaRow>
           <ResponsiveText>{`Game #${game.id}`}</ResponsiveText>

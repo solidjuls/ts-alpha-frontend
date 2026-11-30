@@ -88,7 +88,7 @@ const resolveLink = ({
     }
     return `/submit-game${generateQueryParams({ id, idUsa, idUssr, tournamentId, gameCode, randomSides: randomMode })}`;
   }
-  return `/games/${gameResultsId}`;
+  return `/games?id=${gameResultsId}`;
 };
 
 const PlayerInfoBox = ({
@@ -222,7 +222,7 @@ const ScheduleRow = ({ schedule, isAdmin, userId, onDelete, isDeleting }: {
         </ColumnUnstyledLink>
       </PlayerInfo>
       <CheckOpponentProfileCell>
-        <UnstyledLink href={`/userprofile/${opponentId}`} $hoverVariant="alt">
+        <UnstyledLink href={`/profile?id=${opponentId}`} $hoverVariant="alt">
           <Text fontSize="small">OPPONENT PROFILE</Text>
         </UnstyledLink>
       </CheckOpponentProfileCell>

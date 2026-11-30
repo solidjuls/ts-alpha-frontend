@@ -71,7 +71,7 @@ const TournamentRow = ({ tournament }: TournamentRowProps) => {
   ) as StatusVariant;
 
   return (
-    <TableRow onClick={() => router.push(`/tournaments/${tournament.id}`)}>
+    <TableRow onClick={() => router.push(`/tournament?id=${tournament.id}`)}>
       <NameCell>{tournament.tournament_name}</NameCell>
       <TableCell>
         <StatusBadge $variant={statusVariant}>{statusName}</StatusBadge>
@@ -101,7 +101,7 @@ const TournamentMobileCard = ({ tournament }: { tournament: Tournament }) => {
   ) as StatusVariant;
 
   return (
-    <MobileCard onClick={() => router.push(`/tournaments/${tournament.id}`)}>
+    <MobileCard onClick={() => router.push(`/tournament?id=${tournament.id}`)}>
       <MobileTopRow>
         <MobileName>{tournament.tournament_name}</MobileName>
         <StatusBadge $variant={statusVariant}>{statusName}</StatusBadge>

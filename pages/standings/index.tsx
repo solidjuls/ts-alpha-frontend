@@ -179,7 +179,7 @@ const Standings = () => {
                         <PlayerCell>
                           <PlayerInfoContainer>
                             {player.tldCode && <FlagIcon code={player.tldCode} />}
-                            <Link className="playerName" fontSize="small" href={`/userprofile/${player.userId}`}>{player.name}</Link>
+                            <Link className="playerName" fontSize="small" href={`/profile?id=${player.userId}`}>{player.name}</Link>
                           </PlayerInfoContainer>
                         </PlayerCell>
 
@@ -236,7 +236,7 @@ const Standings = () => {
                           <PlayerCell>
                             <PlayerInfoContainer>
                               {player.tldCode && <FlagIcon code={player.tldCode} />}
-                              <Link className="playerName" fontSize="small" href={`/userprofile/${player.userId}`}>{player.name}</Link>
+                              <Link className="playerName" fontSize="small" href={`/profile?id=${player.userId}`}>{player.name}</Link>
                             </PlayerInfoContainer>
                           </PlayerCell>
 
@@ -285,7 +285,7 @@ const Standings = () => {
                         <PlayerCell>
                           <PlayerInfoContainer>
                             {player.tldCode && <FlagIcon code={player.tldCode} />}
-                            <Link className="playerName" fontSize="small" href={`/userprofile/${player.userId}`}>{player.name}</Link>
+                            <Link className="playerName" fontSize="small" href={`/profile?id=${player.userId}`}>{player.name}</Link>
                           </PlayerInfoContainer>
                         </PlayerCell>
 

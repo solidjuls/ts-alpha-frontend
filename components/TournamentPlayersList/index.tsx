@@ -140,7 +140,7 @@ const TournamentPlayersList = ({
         ) : (
           players.map((player) => (
             <ResponsiveRow key={player.registrationId}>
-              <UnstyledLink href={`/userprofile/${player.userId}`}>
+              <UnstyledLink href={`/profile?id=${player.userId}`}>
                 <PlayerInfo>
                   <PlayerName title={player.name}>{player.name}</PlayerName>
                   <PlayerEmail title={player.email}>{player.email}</PlayerEmail>
