@@ -5,10 +5,10 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>Twilight Struggle League</title>
+        <title>Twilight Struggle</title>
         <meta
           name="description"
-          content="The TS league for all levels of players. Eleven divisions of eleven, each player meets every rival in their division once."
+          content="TS tournaments for all levels of players"
         />
         <link rel="icon" href="/ts-icon.webp" />
       </Head>

@@ -6,7 +6,6 @@ export const PageWrapper = styled.div`
   width: 100%;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 16px 16px 48px;
 `;
 
 export const Stats = styled.div`
@@ -324,6 +323,14 @@ export const RecentGameVsText = styled.span`
 `;
 
 // Latest Videos styled components
+export const VideoListWrapper = styled.div`
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+`;
+
 export const VideoCard = styled.div`
   background-color: var(--bg-card);
   border: 1px solid var(--border);
@@ -332,7 +339,6 @@ export const VideoCard = styled.div`
   color: var(--primary-text);
 
   padding: 10px 12px;
-  margin-bottom: 10px;
 
   display: flex;
   flex-direction: column;
