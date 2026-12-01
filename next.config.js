@@ -7,6 +7,9 @@ module.exports = {
     ignoreBuildErrors: true,
   },
   reactStrictMode: true,
+  compiler: {
+    styledComponents: true,
+  },
   webpack: (config, { isServer }) => {
     if (isServer) {
       // Force CJS resolution for server build — @reduxjs/toolkit (via recharts)

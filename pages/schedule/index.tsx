@@ -274,7 +274,7 @@ const SchedulePanel = ({
     return (
       <LoadingContainer>
         <CenteredResultsWrapper>
-          There are no schedules for this tournament.
+          <Text>There are no schedules for this tournament.</Text>
         </CenteredResultsWrapper>
       </LoadingContainer>
     );

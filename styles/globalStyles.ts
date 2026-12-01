@@ -2,13 +2,6 @@ import { createGlobalStyle } from 'styled-components';
 import { media } from "theme";
 
 const GlobalStyles = createGlobalStyle`
-  @font-face {
-    font-family: 'Big Shoulders Display';
-    src: url('/fonts/BigShouldersDisplay.ttf') format('truetype');
-    font-weight: 100 900;
-    font-display: block;
-  }
-
   :root {
     /* ============================
        Core Brand Colors
@@ -45,6 +38,7 @@ const GlobalStyles = createGlobalStyle`
 
     /* ============================
        Typography
+       Fonts are self-hosted via next/font/google in _app.tsx
     ============================ */
     --font-body: "Open Sans", -apple-system, BlinkMacSystemFont,
       "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell,
