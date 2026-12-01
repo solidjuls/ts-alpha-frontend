@@ -1,6 +1,12 @@
 import styled from "styled-components";
-import Link from "next/link";
+import Link, { LinkProps } from "next/link";
+import React, { forwardRef } from "react";
 import { media } from "theme";
+
+const NoPrefetchLink = forwardRef<HTMLAnchorElement, LinkProps>(
+  (props, ref) => React.createElement(Link, { ...props, prefetch: false, ref })
+);
+NoPrefetchLink.displayName = "NoPrefetchLink";
 
 export const PageWrapper = styled.div`
   width: 100%;
@@ -117,7 +123,7 @@ export const ColumnSection = styled.div`
   }
 `;
 
-export const PlayerCard = styled(Link)`
+export const PlayerCard = styled(NoPrefetchLink)`
   display: flex;
   align-items: center;
   gap: 12px;
@@ -176,7 +182,7 @@ export const PlayerRating = styled.div`
   color: var(--usa);
 `;
 
-export const TournamentCard = styled(Link)`
+export const TournamentCard = styled(NoPrefetchLink)`
   display: block;
   padding: 14px;
   background: var(--bg-card);
@@ -236,7 +242,7 @@ export const StatusBadge = styled.span<{ $status: "open" | "ongoing" | "complete
   color: white;
 `;
 
-export const ViewAllLink = styled(Link)`
+export const ViewAllLink = styled(NoPrefetchLink)`
   display: inline-block;
   margin-top: 12px;
   font-size: 13px;
@@ -251,7 +257,7 @@ export const ViewAllLink = styled(Link)`
 `;
 
 // Recent Results styled components
-export const RecentGameLink = styled(Link)`
+export const RecentGameLink = styled(NoPrefetchLink)`
   display: block;
   color: var(--primary-text);
   text-decoration: none;

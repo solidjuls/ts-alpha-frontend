@@ -1,6 +1,12 @@
 import styled from "styled-components";
-import Link from "next/link";
+import Link, { LinkProps } from "next/link";
+import React, { forwardRef } from "react";
 import { media } from "theme";
+
+const NoPrefetchLink = forwardRef<HTMLAnchorElement, LinkProps>(
+  (props, ref) => React.createElement(Link, { ...props, prefetch: false, ref })
+);
+NoPrefetchLink.displayName = "NoPrefetchLink";
 
 export const Container = styled.div`
   min-height: 100vh;
@@ -101,7 +107,7 @@ export const AuthSection = styled.div`
   margin-left: auto;
 `;
 
-export const AuthButton = styled(Link)`
+export const AuthButton = styled(NoPrefetchLink)`
   font: 600 13px var(--font-body);
   border: 1px solid var(--border);
   background: var(--bg-card);
@@ -218,7 +224,7 @@ export const DropdownDivider = styled.div`
   background: var(--border);
 `;
 
-export const NavItem = styled(Link)`
+export const NavItem = styled(NoPrefetchLink)`
   font: 600 13px var(--font-body);
   border: 1px solid var(--border);
   background: var(--bg-card);

@@ -156,7 +156,7 @@ const Layout = ({ children }: LayoutProps) => {
             International Twilight Struggle Community
           </BannerTitle>
           <BannerSubtitle>
-            Powered by <Link href="/about">ITS Junta</Link>
+            Powered by <Link href="/about" prefetch={false}>ITS Junta</Link>
           </BannerSubtitle>
         </BannerContent>
       </Banner>
