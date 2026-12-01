@@ -23,14 +23,10 @@ export const Banner = styled.div`
 export const StyledForm = styled(Form)`
   align-items: center;
   background-color: var(--bg-card);
-  width: 640px;
+  width: 100%;
   align-self: center;
   padding: 12px;
   margin: 0 auto;
-
-  ${media.md} {
-    width: 100%;
-  }
 `;
 
 export const FormContainer = styled(Box)`
