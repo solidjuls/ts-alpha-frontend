@@ -13,7 +13,16 @@ import { ProfileContainer, RecentGamesContainer, ProfileHeading } from "../style
 import { Pagination } from "components/Pagination";
 import React, {useState} from "react";
 import { FlagIcon } from "components/FlagIcon";
-import { RatingChart, WinTypeChart } from "components/Charts";
+import dynamic from "next/dynamic";
+
+const RatingChart = dynamic(
+  () => import("components/Charts").then((mod) => mod.RatingChart),
+  { ssr: false, loading: () => <Spinner size="3" /> }
+);
+const WinTypeChart = dynamic(
+  () => import("components/Charts").then((mod) => mod.WinTypeChart),
+  { ssr: false, loading: () => <Spinner size="3" /> }
+);
 
 const PAGE_SIZE = 10;
 

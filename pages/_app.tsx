@@ -1,6 +1,8 @@
 import AuthProviderNew from "contexts/AuthProviderNew";
 import type { AppProps } from "next/app";
 import { Theme } from "@radix-ui/themes";
+import { Open_Sans } from "next/font/google";
+import localFont from "next/font/local";
 
 import "components/Playoffs/Playoffs.css"; // Playoffs component styles
 import GlobalStyles from "styles/globalStyles";
@@ -13,6 +15,17 @@ import { theme } from "../theme";
 import Layout from "components/Layout";
 import { MaintenanceGuard } from "components/MaintenanceGuard";
 
+const openSans = Open_Sans({
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  display: "swap",
+});
+
+const bigShouldersDisplay = localFont({
+  src: "../assets/fonts/BigShouldersDisplay.woff2",
+  display: "swap",
+});
+
 function App({ Component, pageProps }: AppProps) {
   const [queryClient] = useState(() => new QueryClient({
     defaultOptions: {
@@ -24,21 +37,23 @@ function App({ Component, pageProps }: AppProps) {
   }));
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProviderNew>
-        <StyledThemeProvider theme={theme}>
-          {/* @ts-ignore */}
-          <Theme>
-            <MaintenanceGuard>
-              <Layout>
-                <GlobalStyles/>
-                <Component {...pageProps} />
-              </Layout>
-            </MaintenanceGuard>
-          </Theme>
-        </StyledThemeProvider>
-      </AuthProviderNew>
-    </QueryClientProvider>
+    <div className={`${openSans.className} ${bigShouldersDisplay.className}`}>
+      <QueryClientProvider client={queryClient}>
+        <AuthProviderNew>
+          <StyledThemeProvider theme={theme}>
+            {/* @ts-ignore */}
+            <Theme>
+              <MaintenanceGuard>
+                <Layout>
+                  <GlobalStyles/>
+                  <Component {...pageProps} />
+                </Layout>
+              </MaintenanceGuard>
+            </Theme>
+          </StyledThemeProvider>
+        </AuthProviderNew>
+      </QueryClientProvider>
+    </div>
   );
 }
 

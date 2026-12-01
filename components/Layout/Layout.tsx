@@ -95,19 +95,19 @@ const SiteNavigation = () => {
   return (
     <Toolbar>
       <NavLinks>
-        <NavItem href="/results">Results</NavItem>
-        <NavItem href="/standings">Standings</NavItem>
-        <NavItem href="/players">Players</NavItem>
+        <NavItem href="/results" prefetch={false}>Results</NavItem>
+        <NavItem href="/standings" prefetch={false}>Standings</NavItem>
+        <NavItem href="/players" prefetch={false}>Players</NavItem>
         {isAuthenticated && (
           <>
-            <NavItem href="/submit-game">Submit Form</NavItem>
-            <NavItem href="/schedule">My Schedule</NavItem>
+            <NavItem href="/submit-game" prefetch={false}>Submit Form</NavItem>
+            <NavItem href="/schedule" prefetch={false}>My Schedule</NavItem>
           </>
         )}
-        <NavItem href="/tournaments">Tournaments</NavItem>
-        <NavItem href="/playoffs">Playoffs</NavItem>
-        <NavItem href="/hall-of-fame">Hall of Fame</NavItem>
-        <NavItem href="/about">About Us</NavItem>
+        <NavItem href="/tournaments" prefetch={false}>Tournaments</NavItem>
+        <NavItem href="/playoffs" prefetch={false}>Playoffs</NavItem>
+        <NavItem href="/hall-of-fame" prefetch={false}>Hall of Fame</NavItem>
+        <NavItem href="/about" prefetch={false}>About Us</NavItem>
       </NavLinks>
       {!isLoading && (
         <AuthSection>
