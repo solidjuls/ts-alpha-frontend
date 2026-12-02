@@ -207,7 +207,7 @@ const SubmitRecreateForm = ({
               rules={{ required: "Tournament is required" }}
               render={({ field }) => (
                 <DropdownWithLabel
-                  labelText="typeOfGame"
+                  labelText="Tournament"
                   key="gameType"
                   items={leagueTypes}
                   selectedItem={field.value}
@@ -229,7 +229,7 @@ const SubmitRecreateForm = ({
               rules={{ required: "Please select game winner" }}
               render={({ field }) => (
                 <DropdownWithLabel
-                  labelText="gameWinner"
+                  labelText="Game Winner"
                   placeholder="Game Winner"
                   items={gameWinningOptions}
                   selectedItem={field.value}
@@ -251,7 +251,7 @@ const SubmitRecreateForm = ({
               rules={{ required: "End turn is required" }}
               render={({ field }) => (
                 <DropdownWithLabel
-                  labelText="endTurn"
+                  labelText="End Turn"
                   placeholder="End Turn"
                   selectedItem={field.value}
                   selectedValueProperty="value"
@@ -273,7 +273,7 @@ const SubmitRecreateForm = ({
               rules={{ required: "Please select the victory type" }}
               render={({ field }) => (
                 <DropdownWithLabel
-                  labelText="endType"
+                  labelText="Victory Type"
                   placeholder="Victory Type"
                   items={endType}
                   error={!!errors.endMode}
@@ -292,7 +292,7 @@ const SubmitRecreateForm = ({
               control={control}
               render={({ field }) => (
                 <TextComponent
-                  labelText="videoLink1"
+                  labelText="Video Link"
                   inputValue={field.value || ""}
                   placeholder="Link to the Video..."
                   error={!!errors.video1}
