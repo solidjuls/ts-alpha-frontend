@@ -8,6 +8,7 @@ export const Input = styled.input`
   display: block;
   width: ${({ width }) => width || "100%"};
 
+  font-family: var(--font-body);
   border-radius: 8px;
   padding: 0 10px;
   height: ${({ filter }) => (filter === "filter" ? "40px" : "35px")};
@@ -18,6 +19,11 @@ export const Input = styled.input`
 
   color: var(--primary-text);
   background-color: var(--bg-card);
+
+  &:focus-visible {
+    outline: 2px solid var(--usa);
+    outline-offset: 2px;
+  }
 
   margin: ${({ margin }) => {
     switch (margin) {
