@@ -43,7 +43,7 @@ const medalForPlace: Record<Place, { icon: string; label: string }> = {
  type PlayerCellProps = {
   flag?: string;
   name: string;
-  id?: number;
+  id?: string | null;
   place: Place;
 };
 

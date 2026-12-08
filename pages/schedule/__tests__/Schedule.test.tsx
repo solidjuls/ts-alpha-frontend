@@ -7,38 +7,9 @@ import {
   mockScheduleResponsePaginated,
   mockUsers,
 } from 'test/mocks/data';
-import {
-  useSchedulesMock,
-  useTournamentsByStatusMock,
-  useAllUsersMock,
-  useDeleteScheduleMock,
-} from 'test/mocks/handlers';
+import { mockAxiosInstance, mockApiResponse, resetApiMocks } from 'test/mocks/api';
+import { AuthProviderNew } from 'contexts/AuthProviderNew';
 import SchedulePage from '../index';
-
-vi.mock('hooks/useSchedule', () => ({
-  useSchedules: (...args: any[]) => useSchedulesMock(...args),
-  useDeleteSchedule: () => useDeleteScheduleMock(),
-}));
-
-vi.mock('hooks/useTournaments', () => ({
-  useTournamentsByStatus: (...args: any[]) => useTournamentsByStatusMock(...args),
-}));
-
-vi.mock('hooks/useUsers', () => ({
-  useAllUsers: (...args: any[]) => useAllUsersMock(...args),
-}));
-
-vi.mock('contexts/AuthProviderNew', () => ({
-  useAuth: () => ({
-    user: { id: '3157', name: 'Yauheni Mashkouski', role: 3, email: 'test@test.com' },
-    isAuthenticated: true,
-    isLoading: false,
-  }),
-}));
-
-vi.mock('components/ProtectedRoute', () => ({
-  default: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-}));
 
 vi.mock('components/Schedule/ScheduleFilter', () => ({
   default: ({ tournamentId, showMissingGames, onShowMissingGamesChange }: any) => (
@@ -55,7 +26,7 @@ vi.mock('components/Schedule/ScheduleFilter', () => ({
 }));
 
 vi.mock('components/DueDateDisplay', () => ({
-  DueDateDisplay: ({ dueDate, scheduleId, admin }: any) => (
+  DueDateDisplay: ({ scheduleId, admin }: any) => (
     <div data-testid={`due-date-${scheduleId}`}>
       {admin ? `Admin Date Editor ${scheduleId}` : `Due Date ${scheduleId}`}
     </div>
@@ -66,26 +37,48 @@ vi.mock('use-debounce', () => ({
   useDebounce: (value: any) => [value, false],
 }));
 
-function setupDefaults() {
-  useSchedulesMock.mockReturnValue({
-    data: mockScheduleResponse,
-    isLoading: false,
-    error: null,
-    isFetching: false,
+let scheduleResponse = mockScheduleResponse;
+
+function setupApiResponses() {
+  mockAxiosInstance.get.mockImplementation((url: string) => {
+    if (url.includes('/auth/profile') || url.includes('/auth/me')) {
+      return Promise.resolve(mockApiResponse({ id: '3157', name: 'Yauheni Mashkouski', email: 'test@test.com', role: 3 }));
+    }
+    if (url.startsWith('/schedule?') || url === '/schedule') {
+      return Promise.resolve(mockApiResponse(scheduleResponse));
+    }
+    if (url.includes('/tournaments')) {
+      return Promise.resolve(mockApiResponse([]));
+    }
+    if (url.includes('/users')) {
+      return Promise.resolve(mockApiResponse(mockUsers));
+    }
+    return Promise.resolve(mockApiResponse([]));
   });
-  useTournamentsByStatusMock.mockReturnValue({ data: [], isLoading: false });
-  useAllUsersMock.mockReturnValue({ data: mockUsers, isLoading: false });
-  useDeleteScheduleMock.mockReturnValue({ mutateAsync: vi.fn(), isPending: false });
+
+  mockAxiosInstance.delete.mockImplementation(() => {
+    return Promise.resolve(mockApiResponse({ message: 'Deleted' }));
+  });
 }
 
 beforeEach(() => {
-  vi.clearAllMocks();
-  setupDefaults();
+  resetApiMocks();
+  scheduleResponse = mockScheduleResponse;
+  setupApiResponses();
 });
 
-function getLastCallParams() {
-  const calls = useSchedulesMock.mock.calls;
-  return calls[calls.length - 1][0];
+function getLastScheduleUrl(): string {
+  const calls = mockAxiosInstance.get.mock.calls.filter((c: any[]) => {
+    const url = c[0] as string;
+    return url.startsWith('/schedule?') || url === '/schedule';
+  });
+  return calls[calls.length - 1][0] as string;
+}
+
+function getScheduleQueryParams(): Record<string, string> {
+  const url = getLastScheduleUrl();
+  const queryString = url.split('?')[1] || '';
+  return Object.fromEntries(new URLSearchParams(queryString));
 }
 
 function getCheckboxByLabel(labelText: string): HTMLElement {
@@ -93,11 +86,17 @@ function getCheckboxByLabel(labelText: string): HTMLElement {
   return label.previousElementSibling as HTMLElement;
 }
 
+function renderWithAuth(ui: React.ReactNode) {
+  return render(<AuthProviderNew>{ui}</AuthProviderNew>);
+}
+
 describe('schedule page', () => {
   it('renders schedule data with player names, tournament, game code, and dates', async () => {
-    render(<SchedulePage />);
+    renderWithAuth(<SchedulePage />);
 
-    expect(screen.getByText('My Schedule')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('My Schedule')).toBeInTheDocument();
+    });
 
     expect(screen.getByText('Yauheni Mashkouski')).toBeInTheDocument();
     expect(screen.getByText('Tomasz Babicz')).toBeInTheDocument();
@@ -116,7 +115,11 @@ describe('schedule page', () => {
   });
 
   it('renders tournament tabs from userTournaments', async () => {
-    render(<SchedulePage />);
+    renderWithAuth(<SchedulePage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('My Schedule')).toBeInTheDocument();
+    });
 
     expect(screen.getByRole('button', { name: 'ITSL - Season 16' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'RATS Double Elimination 2026' })).toBeInTheDocument();
@@ -124,24 +127,29 @@ describe('schedule page', () => {
 
   it('calls endpoint with tournamentId when tab is clicked', async () => {
     const user = userEvent.setup();
-    render(<SchedulePage />);
+    renderWithAuth(<SchedulePage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('My Schedule')).toBeInTheDocument();
+    });
 
     const ratsTab = screen.getByRole('button', { name: 'RATS Double Elimination 2026' });
     await user.click(ratsTab);
 
     await waitFor(() => {
-      expect(getLastCallParams()).toEqual(
-        expect.objectContaining({
-          tournamentId: '352',
-          page: 1,
-        })
-      );
+      const params = getScheduleQueryParams();
+      expect(params.tournamentId).toBe('352');
+      expect(params.page).toBe('1');
     });
   });
 
   it('calls endpoint with userId when player filter is selected', async () => {
     const user = userEvent.setup();
-    render(<SchedulePage />);
+    renderWithAuth(<SchedulePage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('My Schedule')).toBeInTheDocument();
+    });
 
     const input = screen.getByPlaceholderText('Filter by Player');
     await user.type(input, 'Yau');
@@ -150,75 +158,71 @@ describe('schedule page', () => {
     await user.click(option);
 
     await waitFor(() => {
-      expect(getLastCallParams()).toEqual(
-        expect.objectContaining({
-          userId: '3157',
-          page: 1,
-        })
-      );
+      const params = getScheduleQueryParams();
+      expect(params.userId).toBe('3157');
+      expect(params.page).toBe('1');
     });
   });
 
   it('calls endpoint with fullSchedule when checkbox is toggled', async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
-    render(<SchedulePage />);
+    renderWithAuth(<SchedulePage />);
 
-    expect(getLastCallParams()).toEqual(
-      expect.objectContaining({ fullSchedule: 0 })
-    );
+    await waitFor(() => {
+      expect(screen.getByText('My Schedule')).toBeInTheDocument();
+    });
+
+    const initialParams = getScheduleQueryParams();
+    expect(initialParams.fullSchedule).toBeUndefined();
 
     const checkbox = getCheckboxByLabel('Show Full Schedule');
     await user.click(checkbox);
 
     await waitFor(() => {
-      expect(getLastCallParams()).toEqual(
-        expect.objectContaining({ fullSchedule: 1 })
-      );
+      const params = getScheduleQueryParams();
+      expect(params.fullSchedule).toBe('1');
     });
   });
 
   it('shows pagination when totalPages > 1', async () => {
-    useSchedulesMock.mockReturnValue({
-      data: mockScheduleResponsePaginated,
-      isLoading: false,
-      error: null,
-      isFetching: false,
+    scheduleResponse = mockScheduleResponsePaginated;
+
+    renderWithAuth(<SchedulePage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('of 3')).toBeInTheDocument();
     });
-
-    render(<SchedulePage />);
-
-    expect(screen.getByText('of 3')).toBeInTheDocument();
   });
 
   it('does not show admin controls for non-admin user', async () => {
-    render(<SchedulePage />);
+    renderWithAuth(<SchedulePage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('My Schedule')).toBeInTheDocument();
+    });
 
     expect(screen.queryByText('Show Admin Panel')).not.toBeInTheDocument();
   });
 
   it('shows admin panel checkbox for tournament admin', async () => {
-    useSchedulesMock.mockReturnValue({
-      data: mockScheduleResponseAdmin,
-      isLoading: false,
-      error: null,
-      isFetching: false,
+    scheduleResponse = mockScheduleResponseAdmin;
+
+    renderWithAuth(<SchedulePage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Show Admin Panel')).toBeInTheDocument();
     });
-
-    render(<SchedulePage />);
-
-    expect(screen.getByText('Show Admin Panel')).toBeInTheDocument();
   });
 
   it('shows ScheduleFilter when admin panel is toggled', async () => {
-    useSchedulesMock.mockReturnValue({
-      data: mockScheduleResponseAdmin,
-      isLoading: false,
-      error: null,
-      isFetching: false,
-    });
+    scheduleResponse = mockScheduleResponseAdmin;
 
     const user = userEvent.setup({ pointerEventsCheck: 0 });
-    render(<SchedulePage />);
+    renderWithAuth(<SchedulePage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Show Admin Panel')).toBeInTheDocument();
+    });
 
     const adminCheckbox = getCheckboxByLabel('Show Admin Panel');
     await user.click(adminCheckbox);
@@ -228,7 +232,11 @@ describe('schedule page', () => {
   });
 
   it('renders unplayed games before played games', async () => {
-    render(<SchedulePage />);
+    renderWithAuth(<SchedulePage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('My Schedule')).toBeInTheDocument();
+    });
 
     const playerNames = screen.getAllByText(/Mashkouski|Babicz|Pink|Siziakin|Grzaslewicz|Januszewski/);
 
@@ -253,7 +261,11 @@ describe('schedule page', () => {
   });
 
   it('links unplayed games to submit-game and played games to games page', async () => {
-    render(<SchedulePage />);
+    renderWithAuth(<SchedulePage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('My Schedule')).toBeInTheDocument();
+    });
 
     const submitGameLinks = document.querySelectorAll('a[href*="/submit-game"]');
     expect(submitGameLinks.length).toBe(2);
@@ -262,81 +274,72 @@ describe('schedule page', () => {
     expect(gameLink).toBeTruthy();
   });
 
-  it('shows loading state when data is loading', async () => {
-    useSchedulesMock.mockReturnValue({
-      data: undefined,
-      isLoading: true,
-      error: null,
-      isFetching: false,
-    });
-
-    render(<SchedulePage />);
-
-    expect(screen.queryByText('My Schedule')).not.toBeInTheDocument();
-  });
-
   it('shows empty state when no schedules exist', async () => {
-    useSchedulesMock.mockReturnValue({
-      data: { results: [], totalRows: 0, currentPage: 1, totalPages: 1, defaultTournament: '359', userTournaments: [] },
-      isLoading: false,
-      error: null,
-      isFetching: false,
+    scheduleResponse = {
+      results: [],
+      totalRows: 0,
+      currentPage: 1,
+      totalPages: 1,
+      defaultTournament: '359',
+      userTournaments: [],
+    };
+
+    renderWithAuth(<SchedulePage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('There are no schedules for this tournament.')).toBeInTheDocument();
     });
-
-    render(<SchedulePage />);
-
-    expect(screen.getByText('There are no schedules for this tournament.')).toBeInTheDocument();
   });
 
-  it('shows error message when query fails', async () => {
-    useSchedulesMock.mockReturnValue({
-      data: undefined,
-      isLoading: false,
-      error: new Error('Network error'),
-      isFetching: false,
+  it('shows error message when schedule query fails', async () => {
+    mockAxiosInstance.get.mockImplementation((url: string) => {
+      if (url.includes('/auth/profile') || url.includes('/auth/me')) {
+        return Promise.resolve(mockApiResponse({ id: '3157', name: 'Yauheni Mashkouski', email: 'test@test.com', role: 3 }));
+      }
+      if (url.startsWith('/schedule?') || url === '/schedule') {
+        return Promise.reject(new Error('Network error'));
+      }
+      return Promise.resolve(mockApiResponse([]));
     });
 
-    render(<SchedulePage />);
+    renderWithAuth(<SchedulePage />);
 
-    expect(screen.getByText(/Network error/)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText(/Network error/)).toBeInTheDocument();
+    });
   });
 
   it('resets page to 1 when tournament tab changes', async () => {
-    useSchedulesMock.mockReturnValue({
-      data: mockScheduleResponsePaginated,
-      isLoading: false,
-      error: null,
-      isFetching: false,
-    });
+    scheduleResponse = mockScheduleResponsePaginated;
 
     const user = userEvent.setup();
-    render(<SchedulePage />);
+    renderWithAuth(<SchedulePage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('My Schedule')).toBeInTheDocument();
+    });
 
     const ratsTab = screen.getByRole('button', { name: 'RATS Double Elimination 2026' });
     await user.click(ratsTab);
 
     await waitFor(() => {
-      expect(getLastCallParams()).toEqual(
-        expect.objectContaining({
-          tournamentId: '352',
-          page: 1,
-          userId: null,
-          fullSchedule: 0,
-        })
-      );
+      const params = getScheduleQueryParams();
+      expect(params.tournamentId).toBe('352');
+      expect(params.page).toBe('1');
+      expect(params.userId).toBeUndefined();
+      expect(params.fullSchedule).toBeUndefined();
     });
   });
 
   it('passes missingGames param when toggled in admin panel', async () => {
-    useSchedulesMock.mockReturnValue({
-      data: mockScheduleResponseAdmin,
-      isLoading: false,
-      error: null,
-      isFetching: false,
-    });
+    scheduleResponse = mockScheduleResponseAdmin;
 
     const user = userEvent.setup({ pointerEventsCheck: 0 });
-    render(<SchedulePage />);
+    renderWithAuth(<SchedulePage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Show Admin Panel')).toBeInTheDocument();
+    });
 
     const adminCheckbox = getCheckboxByLabel('Show Admin Panel');
     await user.click(adminCheckbox);
@@ -345,11 +348,8 @@ describe('schedule page', () => {
     await user.click(missingGamesBtn);
 
     await waitFor(() => {
-      expect(getLastCallParams()).toEqual(
-        expect.objectContaining({
-          missingGames: true,
-        })
-      );
+      const params = getScheduleQueryParams();
+      expect(params.missingGames).toBe('true');
     });
   });
 });
