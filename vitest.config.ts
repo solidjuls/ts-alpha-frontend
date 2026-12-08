@@ -7,6 +7,12 @@ export default defineConfig({
     setupFiles: ['./vitest.setup.ts'],
     exclude: ['node_modules', 'e2e'],
     globals: true,
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html'],
+      include: ['components/**/*.{ts,tsx}', 'pages/**/*.{ts,tsx}', 'hooks/**/*.{ts,tsx}', 'utils/**/*.{ts,tsx}', 'services/**/*.{ts,tsx}', 'contexts/**/*.{ts,tsx}'],
+      exclude: ['**/*.styled.{ts,tsx}', '**/__tests__/**', '**/*.test.{ts,tsx}', 'test/**', 'test-utils.tsx', 'vitest.*', 'theme.ts'],
+    },
   },
   resolve: {
     alias: {
