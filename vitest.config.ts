@@ -20,6 +20,7 @@ export default defineConfig({
       assets: path.resolve(__dirname, 'assets'),
       'test-utils': path.resolve(__dirname, 'test-utils.tsx'),
       'test/mocks': path.resolve(__dirname, 'test/mocks'),
+      theme: path.resolve(__dirname, 'theme.ts'),
     },
   },
 });

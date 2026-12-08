@@ -112,3 +112,176 @@ export const mockTournaments = [
   { id: '359', tournament_name: 'ITSL - Season 16', status_id: 4 },
   { id: '352', tournament_name: 'RATS Double Elimination 2026', status_id: 4 },
 ];
+
+export const mockTournamentList = [
+  {
+    id: '359',
+    tournament_name: 'ITSL - Season 16',
+    status_id: 4 as const,
+    waitlist: false,
+    starting_date: '2026-09-01T00:00:00.000Z',
+    adminId: ['100'],
+    adminName: ['Julian'],
+    description: 'Season 16 of the International TS League',
+  },
+  {
+    id: '352',
+    tournament_name: 'RATS Double Elimination 2026',
+    status_id: 4 as const,
+    waitlist: false,
+    starting_date: '2026-11-15T00:00:00.000Z',
+    adminId: ['200'],
+    adminName: ['Dmitry'],
+    description: null,
+  },
+  {
+    id: '342',
+    tournament_name: 'RATS Cup 2026',
+    status_id: 5 as const,
+    waitlist: false,
+    starting_date: '2026-08-01T00:00:00.000Z',
+    adminId: ['200'],
+    adminName: ['Dmitry'],
+    description: null,
+  },
+  {
+    id: '999',
+    tournament_name: 'Friendly Game',
+    status_id: 4 as const,
+    waitlist: false,
+    starting_date: null,
+    adminId: [],
+    adminName: [],
+    description: null,
+  },
+];
+
+export const mockScheduleData = {
+  results: [
+    {
+      id: '1001',
+      tournamentId: '359',
+      tournamentName: 'ITSL - Season 16',
+      usaPlayerId: '3157',
+      ussrPlayerId: '2781',
+      usaPlayerName: 'Yauheni Mashkouski',
+      ussrPlayerName: 'Tomasz Babicz',
+      gameCode: 'C407',
+      dueDate: '2026-12-30T00:00:00.000Z',
+      gameWinner: null,
+      endTurn: null,
+      endMode: null,
+      status: 'pending',
+    },
+  ],
+  totalRows: 1,
+};
+
+export const mockScheduleItems = [
+  {
+    id: '2001',
+    tournamentId: '359',
+    tournamentName: 'ITSL - Season 16',
+    usaPlayerId: '3157',
+    ussrPlayerId: '2781',
+    nameUsa: 'Yauheni Mashkouski',
+    nameUssr: 'Tomasz Babicz',
+    countryUsa: 'BY',
+    countryUssr: 'PL',
+    dueDate: '2026-12-30T00:00:00.000Z',
+    gameDate: null,
+    gameWinner: null,
+    gameResultsId: null,
+    gameCode: 'C407',
+    randomSides: false,
+    bestOf: null,
+    idUsa: '3157',
+    idUssr: '2781',
+  },
+  {
+    id: '2002',
+    tournamentId: '359',
+    tournamentName: 'ITSL - Season 16',
+    usaPlayerId: '2213',
+    ussrPlayerId: '1864',
+    nameUsa: 'Joshua Pink',
+    nameUssr: 'Dmitry Siziakin',
+    countryUsa: 'UK',
+    countryUssr: 'ES',
+    dueDate: '2026-12-15T00:00:00.000Z',
+    gameDate: '2026-12-10T00:00:00.000Z',
+    gameWinner: '1',
+    gameResultsId: '50140',
+    gameCode: 'C314',
+    randomSides: false,
+    bestOf: null,
+    idUsa: '2213',
+    idUssr: '1864',
+  },
+  {
+    id: '2003',
+    tournamentId: '359',
+    tournamentName: 'ITSL - Season 16',
+    usaPlayerId: '2082',
+    ussrPlayerId: '2537',
+    nameUsa: 'Jarek Grzaslewicz',
+    nameUssr: 'Paweł Januszewski',
+    countryUsa: 'PL',
+    countryUssr: 'PL',
+    dueDate: '2027-01-15T00:00:00.000Z',
+    gameDate: null,
+    gameWinner: null,
+    gameResultsId: null,
+    gameCode: 'D110',
+    randomSides: true,
+    bestOf: null,
+    idUsa: '2082',
+    idUssr: '2537',
+  },
+];
+
+export const mockScheduleUserTournaments = [
+  {
+    id: '359',
+    tournament_name: 'ITSL - Season 16',
+    status_id: 4 as const,
+    waitlist: false,
+    starting_date: '2026-09-01T00:00:00.000Z',
+    adminId: ['100'],
+    adminName: ['Admin User'],
+    description: 'Season 16 of the International TS League',
+  },
+  {
+    id: '352',
+    tournament_name: 'RATS Double Elimination 2026',
+    status_id: 4 as const,
+    waitlist: false,
+    starting_date: '2026-11-15T00:00:00.000Z',
+    adminId: ['200'],
+    adminName: ['Other Admin'],
+    description: null,
+  },
+];
+
+export const mockScheduleResponse = {
+  results: mockScheduleItems,
+  totalRows: 3,
+  currentPage: 1,
+  totalPages: 1,
+  defaultTournament: '359',
+  userTournaments: mockScheduleUserTournaments,
+};
+
+export const mockScheduleResponseAdmin = {
+  ...mockScheduleResponse,
+  userTournaments: [
+    { ...mockScheduleUserTournaments[0], adminId: ['3157'] },
+    mockScheduleUserTournaments[1],
+  ],
+};
+
+export const mockScheduleResponsePaginated = {
+  ...mockScheduleResponse,
+  totalRows: 45,
+  totalPages: 3,
+};
