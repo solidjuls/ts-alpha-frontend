@@ -1,13 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from 'test-utils';
-import {
-  useAllUsersMock,
-  useOngoingTournamentsWithoutScheduleMock,
-  useTournamentsByIdMock,
-  useSubmitGameMock,
-  useRecreateGameMock,
-  useAuthMock,
-} from 'test/mocks/handlers';
+import { mockAxiosInstance, mockApiResponse, resetApiMocks } from 'test/mocks/api';
 import SubmitGamePage from '../index';
 
 const mockPush = vi.fn();
@@ -28,31 +21,19 @@ vi.mock('next/router', () => ({
   }),
 }));
 
-vi.mock('contexts/AuthProviderNew', () => ({
-  useAuth: () => useAuthMock(),
-  default: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-}));
-
 vi.mock('components/ProtectedRoute', () => ({
   default: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
-vi.mock('hooks/useUsers', () => ({
-  useAllUsers: (...args: any[]) => useAllUsersMock(...args),
+vi.mock('contexts/AuthProviderNew', () => ({
+  useAuth: () => ({
+    isAuthenticated: true,
+    isLoading: false,
+    user: { id: currentUserId, name: 'User', email: 'u@test.com', role: 3 },
+  }),
 }));
 
-vi.mock('hooks/useTournaments', () => ({
-  useOngoingTournamentsWithoutSchedule: (...args: any[]) => useOngoingTournamentsWithoutScheduleMock(...args),
-  useTournamentsById: (...args: any[]) => useTournamentsByIdMock(...args),
-}));
-
-vi.mock('hooks/useGames', () => ({
-  useSubmitGame: () => useSubmitGameMock(),
-}));
-
-vi.mock('hooks/useRecreateGame', () => ({
-  useRecreateGame: () => useRecreateGameMock(),
-}));
+let currentUserId = '3157';
 
 let capturedProps: Record<string, any> = {};
 
@@ -94,90 +75,88 @@ const mockUsers = {
   ],
 };
 
-const mockTournaments = [
-  { id: '359', tournament_name: 'ITSL - Season 16' },
-];
-
-function setupDefaults() {
-  useAuthMock.mockReturnValue({
-    isAuthenticated: true,
-    isLoading: false,
-    user: { id: '3157', name: 'Yauheni', email: 'y@test.com', role: 3 },
+function setupApiResponses() {
+  mockAxiosInstance.get.mockImplementation((url: string) => {
+    if (url.includes('/users')) return Promise.resolve(mockApiResponse(mockUsers));
+    if (url.includes('/tournaments')) return Promise.resolve(mockApiResponse([{ id: '359', tournament_name: 'ITSL - Season 16' }]));
+    return Promise.resolve(mockApiResponse([]));
   });
-  useAllUsersMock.mockReturnValue({ data: mockUsers, isLoading: false });
-  useOngoingTournamentsWithoutScheduleMock.mockReturnValue({ data: mockTournaments, isLoading: false });
-  useTournamentsByIdMock.mockReturnValue({ data: [], isLoading: false });
-  useSubmitGameMock.mockReturnValue({
-    mutateAsync: vi.fn().mockResolvedValue({}),
-    isPending: false,
-  });
-  useRecreateGameMock.mockReturnValue({
-    mutateAsync: vi.fn().mockResolvedValue({}),
-    isPending: false,
+  mockAxiosInstance.post.mockImplementation((url: string) => {
+    if (url.includes('/games/submit')) return Promise.resolve(mockApiResponse({ id: '99999' }));
+    return Promise.resolve(mockApiResponse({}));
   });
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
+  resetApiMocks();
   mockQuery = {};
   capturedProps = {};
-  setupDefaults();
+  currentUserId = '3157';
+  setupApiResponses();
 });
 
 describe('submit game page', () => {
-  it('renders form in normal mode with no schedule params', () => {
+  it('renders form in normal mode with no schedule params', async () => {
     render(<SubmitGamePage />);
 
-    expect(screen.getByTestId('submit-game-form')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId('submit-game-form')).toBeInTheDocument();
+    });
+
     expect(screen.getByTestId('mode-schedule')).toHaveTextContent('false');
     expect(screen.getByTestId('mode-admin')).toHaveTextContent('false');
     expect(screen.getByTestId('random-sides')).toHaveTextContent('false');
   });
 
-  it('detects schedule mode when idUsa and idUssr query params present', () => {
+  it('detects schedule mode when idUsa and idUssr query params present', async () => {
     mockQuery = { idUsa: '3157', idUssr: '2781', randomSides: '1' };
     render(<SubmitGamePage />);
 
-    expect(screen.getByTestId('mode-schedule')).toHaveTextContent('true');
+    await waitFor(() => {
+      expect(screen.getByTestId('mode-schedule')).toHaveTextContent('true');
+    });
+
     expect(screen.getByTestId('random-sides')).toHaveTextContent('true');
   });
 
-  it('detects admin mode when user is neither player with randomSides', () => {
-    // User 2213 is neither 3157 nor 2781
-    useAuthMock.mockReturnValue({
-      isAuthenticated: true,
-      isLoading: false,
-      user: { id: '2213', name: 'Joshua', email: 'j@test.com', role: 3 },
+  it('detects admin mode when user is neither player with randomSides', async () => {
+    currentUserId = '2213'; // User 2213 is neither 3157 nor 2781
+    mockQuery = { idUsa: '3157', idUssr: '2781', randomSides: '1' };
+    render(<SubmitGamePage />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('mode-admin')).toHaveTextContent('true');
     });
-    mockQuery = { idUsa: '3157', idUssr: '2781', randomSides: '1' };
-    render(<SubmitGamePage />);
-
-    expect(screen.getByTestId('mode-admin')).toHaveTextContent('true');
   });
 
-  it('does not enter admin mode when user is one of the players', () => {
-    // User 3157 IS one of the players
+  it('does not enter admin mode when user is one of the players', async () => {
     mockQuery = { idUsa: '3157', idUssr: '2781', randomSides: '1' };
     render(<SubmitGamePage />);
 
-    expect(screen.getByTestId('mode-admin')).toHaveTextContent('false');
+    await waitFor(() => {
+      expect(screen.getByTestId('mode-admin')).toHaveTextContent('false');
+    });
   });
 
-  it('resolves player names in schedule mode', () => {
+  it('resolves player names in schedule mode', async () => {
     mockQuery = { idUsa: '3157', idUssr: '2781', randomSides: '1' };
     render(<SubmitGamePage />);
 
-    expect(screen.getByTestId('usa-player-name')).toHaveTextContent('Yauheni Mashkouski');
+    await waitFor(() => {
+      expect(screen.getByTestId('usa-player-name')).toHaveTextContent('Yauheni Mashkouski');
+    });
+
     expect(screen.getByTestId('ussr-player-name')).toHaveTextContent('Tomasz Babicz');
   });
 
   it('validates Final Scoring must be on turn 11', async () => {
-    const mutateAsync = vi.fn().mockResolvedValue({});
-    useSubmitGameMock.mockReturnValue({ mutateAsync, isPending: false });
-
     render(<SubmitGamePage />);
 
-    // Call onSubmit with invalid combination: Final Scoring on turn 7
+    await waitFor(() => {
+      expect(screen.getByTestId('submit-game-form')).toBeInTheDocument();
+    });
+
     await capturedProps.onSubmit({
       gameWinner: '1',
       gameCode: 'A100',
@@ -190,25 +169,32 @@ describe('submit game page', () => {
       video1: '',
     });
 
-    expect(mutateAsync).not.toHaveBeenCalled();
+    expect(mockAxiosInstance.post).not.toHaveBeenCalledWith(
+      expect.stringContaining('/games/submit'),
+      expect.anything(),
+      expect.anything()
+    );
   });
 
   it('submits game and redirects on valid submission', async () => {
-    const mutateAsync = vi.fn().mockResolvedValue({});
-    useSubmitGameMock.mockReturnValue({ mutateAsync, isPending: false });
-
     render(<SubmitGamePage />);
 
-    // Click the submit button in our mock form
+    await waitFor(() => {
+      expect(screen.getByTestId('submit-game-form')).toBeInTheDocument();
+    });
+
     const submitButton = screen.getByText('Submit');
     submitButton.click();
 
     await waitFor(() => {
-      expect(mutateAsync).toHaveBeenCalledWith(
+      expect(mockAxiosInstance.post).toHaveBeenCalledWith(
+        expect.stringContaining('/games/submit'),
         expect.objectContaining({
-          gameWinner: '1',
-          gameCode: 'A100',
-          tournamentId: '359',
+          data: expect.objectContaining({
+            gameWinner: '1',
+            gameCode: 'A100',
+            tournamentId: '359',
+          }),
         })
       );
     });
@@ -217,10 +203,11 @@ describe('submit game page', () => {
   });
 
   it('validates Wargames can only end on turns 8, 9, or 10', async () => {
-    const mutateAsync = vi.fn().mockResolvedValue({});
-    useSubmitGameMock.mockReturnValue({ mutateAsync, isPending: false });
-
     render(<SubmitGamePage />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('submit-game-form')).toBeInTheDocument();
+    });
 
     await capturedProps.onSubmit({
       gameWinner: '1',
@@ -234,14 +221,16 @@ describe('submit game page', () => {
       video1: '',
     });
 
-    expect(mutateAsync).not.toHaveBeenCalled();
+    const submitCalls = mockAxiosInstance.post.mock.calls.filter((c: any[]) => c[0].includes('/games/submit'));
+    expect(submitCalls).toHaveLength(0);
   });
 
   it('validates Cuban Missile Crisis cannot end on turns 1, 2, or 3', async () => {
-    const mutateAsync = vi.fn().mockResolvedValue({});
-    useSubmitGameMock.mockReturnValue({ mutateAsync, isPending: false });
-
     render(<SubmitGamePage />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('submit-game-form')).toBeInTheDocument();
+    });
 
     await capturedProps.onSubmit({
       gameWinner: '1',
@@ -255,6 +244,7 @@ describe('submit game page', () => {
       video1: '',
     });
 
-    expect(mutateAsync).not.toHaveBeenCalled();
+    const submitCalls = mockAxiosInstance.post.mock.calls.filter((c: any[]) => c[0].includes('/games/submit'));
+    expect(submitCalls).toHaveLength(0);
   });
 });

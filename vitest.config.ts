@@ -8,10 +8,18 @@ export default defineConfig({
     exclude: ['node_modules', 'e2e'],
     globals: true,
     coverage: {
-      provider: 'v8',
+      provider: 'istanbul',
       reporter: ['text', 'html'],
       include: ['components/**/*.{ts,tsx}', 'pages/**/*.{ts,tsx}', 'hooks/**/*.{ts,tsx}', 'utils/**/*.{ts,tsx}', 'services/**/*.{ts,tsx}', 'contexts/**/*.{ts,tsx}'],
-      exclude: ['**/*.styled.{ts,tsx}', '**/__tests__/**', '**/*.test.{ts,tsx}', 'test/**', 'test-utils.tsx', 'vitest.*', 'theme.ts'],
+      exclude: [
+        '**/*.styled.{ts,tsx}',
+        '**/__tests__/**',
+        '**/*.test.{ts,tsx}',
+        'test/**',
+        'test-utils.tsx',
+        'vitest.*',
+        'theme.ts',
+      ],
     },
   },
   resolve: {
@@ -27,6 +35,7 @@ export default defineConfig({
       'test-utils': path.resolve(__dirname, 'test-utils.tsx'),
       'test/mocks': path.resolve(__dirname, 'test/mocks'),
       theme: path.resolve(__dirname, 'theme.ts'),
+      public: path.resolve(__dirname, 'public'),
     },
   },
 });

@@ -1,16 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from 'test-utils';
 import { mockScheduleData } from 'test/mocks/data';
-import { useSchedulesMock, useIsAuthenticatedMock } from 'test/mocks/handlers';
+import { mockAxiosInstance, mockApiResponse, resetApiMocks } from 'test/mocks/api';
 import ScheduleAdminPage from '../[tournamentId]';
-
-vi.mock('hooks/useSchedule', () => ({
-  useSchedules: (...args: any[]) => useSchedulesMock(...args),
-}));
-
-vi.mock('hooks/useAuth', () => ({
-  useIsAuthenticated: () => useIsAuthenticatedMock(),
-}));
 
 vi.mock('components/ProtectedRoute', () => ({
   default: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -38,66 +30,54 @@ vi.mock('next/router', () => ({
   }),
 }));
 
-beforeEach(() => {
-  vi.clearAllMocks();
-  useIsAuthenticatedMock.mockReturnValue({
-    isAuthenticated: true,
-    isLoading: false,
-    user: { id: '1', name: 'Admin', email: 'admin@test.com', role: 2 },
+function setupApiResponses({ loading = false, error = false } = {}) {
+  if (loading) {
+    mockAxiosInstance.get.mockReturnValue(new Promise(() => {})); // never resolves
+    return;
+  }
+  if (error) {
+    mockAxiosInstance.get.mockRejectedValue(new Error('Network error'));
+    return;
+  }
+  mockAxiosInstance.get.mockImplementation((url: string) => {
+    if (url.includes('/schedule')) return Promise.resolve(mockApiResponse(mockScheduleData));
+    return Promise.resolve(mockApiResponse([]));
   });
+}
+
+beforeEach(() => {
+  resetApiMocks();
 });
 
 describe('schedule admin page', () => {
-  it('renders tournament name from schedule data', () => {
-    useSchedulesMock.mockReturnValue({
-      data: mockScheduleData,
-      isLoading: false,
-      error: null,
-    });
+  it('renders tournament name from schedule data', async () => {
+    setupApiResponses();
+    const { findByText } = render(<ScheduleAdminPage />);
 
-    render(<ScheduleAdminPage />);
-
-    expect(screen.getByText('ITSL - Season 16')).toBeInTheDocument();
+    expect(await findByText('ITSL - Season 16')).toBeInTheDocument();
   });
 
-  it('shows ScheduleAdminDataBoxes for tournament 359', () => {
-    useSchedulesMock.mockReturnValue({
-      data: mockScheduleData,
-      isLoading: false,
-      error: null,
-    });
-
+  it('shows ScheduleAdminDataBoxes for tournament 359', async () => {
+    setupApiResponses();
     render(<ScheduleAdminPage />);
 
-    expect(screen.getByTestId('admin-data-boxes')).toBeInTheDocument();
+    expect(await screen.findByTestId('admin-data-boxes')).toBeInTheDocument();
     expect(screen.getByText(/DataBoxes for ITSL - Season 16 \(359\)/)).toBeInTheDocument();
   });
 
   it('shows loading spinner when loading', () => {
-    useSchedulesMock.mockReturnValue({
-      data: undefined,
-      isLoading: true,
-      error: null,
-    });
-
+    setupApiResponses({ loading: true });
     const { container } = render(<ScheduleAdminPage />);
 
-    // Loading state renders a centered flex container (inline style)
     const loadingDiv = container.querySelector('[style*="justify-content"]');
     expect(loadingDiv).toBeTruthy();
-    // Should NOT show tournament content
     expect(container.querySelector('h1')).toBeNull();
   });
 
-  it('shows error message when query fails', () => {
-    useSchedulesMock.mockReturnValue({
-      data: undefined,
-      isLoading: false,
-      error: new Error('Network error'),
-    });
-
+  it('shows error message when query fails', async () => {
+    setupApiResponses({ error: true });
     render(<ScheduleAdminPage />);
 
-    expect(screen.getByText(/Network error/)).toBeInTheDocument();
+    expect(await screen.findByText(/Network error/)).toBeInTheDocument();
   });
 });

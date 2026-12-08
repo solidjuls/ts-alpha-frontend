@@ -1,14 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from 'test-utils';
-import {
-  useAllUsersMock,
-  useTournamentsByStatusMock,
-  useRecreateGameMock,
-} from 'test/mocks/handlers';
+import { mockAxiosInstance, mockApiResponse, resetApiMocks } from 'test/mocks/api';
 import RecreateFormPage from '../index';
 
 const mockPush = vi.fn();
-let mockSearchParams: URLSearchParams | null = null;
 
 vi.mock('next/router', () => ({
   useRouter: () => ({
@@ -25,23 +20,11 @@ vi.mock('next/router', () => ({
 }));
 
 vi.mock('next/navigation', () => ({
-  useSearchParams: () => mockSearchParams,
+  useSearchParams: () => null,
 }));
 
 vi.mock('components/ProtectedRoute', () => ({
   default: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-}));
-
-vi.mock('hooks/useUsers', () => ({
-  useAllUsers: (...args: any[]) => useAllUsersMock(...args),
-}));
-
-vi.mock('hooks/useTournaments', () => ({
-  useTournamentsByStatus: (...args: any[]) => useTournamentsByStatusMock(...args),
-}));
-
-vi.mock('hooks/useRecreateGame', () => ({
-  useRecreateGame: () => useRecreateGameMock(),
 }));
 
 let capturedProps: Record<string, any> = {};
@@ -81,72 +64,90 @@ const mockUsers = {
   ],
 };
 
-const mockTournaments = [
-  { id: '359', tournament_name: 'ITSL - Season 16' },
-];
-
-function setupDefaults() {
-  useAllUsersMock.mockReturnValue({ data: mockUsers, isLoading: false, error: null });
-  useTournamentsByStatusMock.mockReturnValue({ data: mockTournaments, isLoading: false, error: null });
-  useRecreateGameMock.mockReturnValue({
-    mutateAsync: vi.fn().mockResolvedValue({}),
-    isPending: false,
+function setupApiResponses({ loading = false, error = false } = {}) {
+  if (loading) {
+    mockAxiosInstance.get.mockReturnValue(new Promise(() => {}));
+    return;
+  }
+  if (error) {
+    mockAxiosInstance.get.mockRejectedValue(new Error('Failed'));
+    return;
+  }
+  mockAxiosInstance.get.mockImplementation((url: string) => {
+    if (url.includes('/users')) return Promise.resolve(mockApiResponse(mockUsers));
+    if (url.includes('/tournaments')) return Promise.resolve(mockApiResponse([{ id: '359', tournament_name: 'ITSL - Season 16' }]));
+    return Promise.resolve(mockApiResponse([]));
   });
-  mockSearchParams = null;
+  mockAxiosInstance.post.mockImplementation((url: string) => {
+    if (url.includes('/games/recreate')) return Promise.resolve(mockApiResponse({ success: true }));
+    return Promise.resolve(mockApiResponse({}));
+  });
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
+  resetApiMocks();
   capturedProps = {};
-  setupDefaults();
+  setupApiResponses();
 });
 
 describe('recreate form page', () => {
-  it('renders the form with title', () => {
+  it('renders the form with title', async () => {
     render(<RecreateFormPage />);
 
+    expect(await screen.findByTestId('recreate-form')).toBeInTheDocument();
     expect(screen.getByText('Recreate Game')).toBeInTheDocument();
-    expect(screen.getByTestId('recreate-form')).toBeInTheDocument();
   });
 
-  it('passes users and tournaments to the form', () => {
+  it('passes users and tournaments to the form', async () => {
     render(<RecreateFormPage />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('recreate-form')).toBeInTheDocument();
+    });
 
     expect(screen.getByTestId('users-count')).toHaveTextContent('2');
     expect(screen.getByTestId('leagues-count')).toHaveTextContent('1');
   });
 
   it('shows loading state when data is loading', () => {
-    useAllUsersMock.mockReturnValue({ data: undefined, isLoading: true, error: null });
+    setupApiResponses({ loading: true });
     render(<RecreateFormPage />);
 
     expect(screen.queryByTestId('recreate-form')).not.toBeInTheDocument();
   });
 
-  it('shows error state when data fails to load', () => {
-    useAllUsersMock.mockReturnValue({ data: undefined, isLoading: false, error: new Error('Failed') });
+  it('shows error state when data fails to load', async () => {
+    setupApiResponses({ error: true });
     render(<RecreateFormPage />);
 
-    expect(screen.getByText('Error Loading Form Data')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('Error Loading Form Data')).toBeInTheDocument();
+    });
+
     expect(screen.queryByTestId('recreate-form')).not.toBeInTheDocument();
   });
 
   it('submits recreate game and redirects on valid submission', async () => {
-    const mutateAsync = vi.fn().mockResolvedValue({});
-    useRecreateGameMock.mockReturnValue({ mutateAsync, isPending: false });
-
     render(<RecreateFormPage />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('recreate-form')).toBeInTheDocument();
+    });
 
     const submitButton = screen.getByText('Submit');
     submitButton.click();
 
     await waitFor(() => {
-      expect(mutateAsync).toHaveBeenCalledWith(
+      expect(mockAxiosInstance.post).toHaveBeenCalledWith(
+        expect.stringContaining('/games/recreate'),
         expect.objectContaining({
-          oldId: '50141',
-          gameCode: 'C407',
-          gameWinner: '1',
-          tournamentId: '359',
+          data: expect.objectContaining({
+            oldId: '50141',
+            gameCode: 'C407',
+            gameWinner: '1',
+            tournamentId: '359',
+          }),
         })
       );
     });
@@ -155,12 +156,12 @@ describe('recreate form page', () => {
   });
 
   it('rejects submission with invalid turn/mode combination', async () => {
-    const mutateAsync = vi.fn().mockResolvedValue({});
-    useRecreateGameMock.mockReturnValue({ mutateAsync, isPending: false });
-
     render(<RecreateFormPage />);
 
-    // Final Scoring on turn 7 is invalid
+    await waitFor(() => {
+      expect(screen.getByTestId('recreate-form')).toBeInTheDocument();
+    });
+
     await capturedProps.onSubmit({
       oldId: '50141',
       gameCode: 'C407',
@@ -175,14 +176,16 @@ describe('recreate form page', () => {
       gameDate: new Date('2026-12-08'),
     });
 
-    expect(mutateAsync).not.toHaveBeenCalled();
+    const recreateCalls = mockAxiosInstance.post.mock.calls.filter((c: any[]) => c[0].includes('/games/recreate'));
+    expect(recreateCalls).toHaveLength(0);
   });
 
   it('includes insert flag and gameDate when insert is enabled', async () => {
-    const mutateAsync = vi.fn().mockResolvedValue({});
-    useRecreateGameMock.mockReturnValue({ mutateAsync, isPending: false });
-
     render(<RecreateFormPage />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('recreate-form')).toBeInTheDocument();
+    });
 
     await capturedProps.onSubmit({
       oldId: '50141',
@@ -199,10 +202,13 @@ describe('recreate form page', () => {
     });
 
     await waitFor(() => {
-      expect(mutateAsync).toHaveBeenCalledWith(
+      expect(mockAxiosInstance.post).toHaveBeenCalledWith(
+        expect.stringContaining('/games/recreate'),
         expect.objectContaining({
-          insert: true,
-          gameDate: expect.any(String),
+          data: expect.objectContaining({
+            insert: true,
+            gameDate: expect.any(String),
+          }),
         })
       );
     });

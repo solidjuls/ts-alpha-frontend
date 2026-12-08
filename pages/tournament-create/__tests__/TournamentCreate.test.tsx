@@ -1,11 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from 'test-utils';
+import { render, screen, waitFor, fireEvent } from 'test-utils';
 import userEvent from '@testing-library/user-event';
-import {
-  useTournamentsByStatusMock,
-  useCreateTournamentMock,
-  useCreateSubtournamentMock,
-} from 'test/mocks/handlers';
+import { mockAxiosInstance, mockApiResponse, resetApiMocks } from 'test/mocks/api';
 import TournamentCreate from '../index';
 
 const mockPush = vi.fn();
@@ -24,29 +20,6 @@ vi.mock('next/router', () => ({
   }),
 }));
 
-vi.mock('hooks/useTournaments', () => ({
-  useCreateTournament: () => useCreateTournamentMock(),
-  useCreateSubtournament: () => useCreateSubtournamentMock(),
-  useTournamentsByStatus: (...args: any[]) => useTournamentsByStatusMock(...args),
-}));
-
-vi.mock('components/UserTypeahead', () => ({
-  default: ({ labelText, onSelect, placeholder }: any) => (
-    <div>
-      <label>{labelText}</label>
-      <input
-        data-testid="admin-typeahead"
-        placeholder={placeholder}
-        onChange={(e) => onSelect({ value: e.target.value })}
-      />
-    </div>
-  ),
-}));
-
-vi.mock('components/EditFormComponents/DateComponent', () => ({
-  default: ({ labelText }: any) => <div><label>{labelText}</label><input type="date" /></div>,
-}));
-
 vi.mock('components/EditFormComponents', () => ({
   EditTextComponent: ({ labelText, inputValue, onInputValueChange }: any) => (
     <div>
@@ -58,23 +31,20 @@ vi.mock('components/EditFormComponents', () => ({
       />
     </div>
   ),
-  DropdownWithLabel: ({ labelText, items, selectedItem, onSelect }: any) => {
-    const selected = items.find((i: any) => i.value === selectedItem);
-    return (
-      <div>
-        <label>{labelText}</label>
-        <select
-          data-testid={`input-${labelText.toLowerCase().replace(/\s+/g, '-')}`}
-          value={selectedItem}
-          onChange={(e) => onSelect(e.target.value)}
-        >
-          {items.map((item: any) => (
-            <option key={item.value} value={item.value}>{item.text}</option>
-          ))}
-        </select>
-      </div>
-    );
-  },
+  DropdownWithLabel: ({ labelText, items, selectedItem, onSelect }: any) => (
+    <div>
+      <label>{labelText}</label>
+      <select
+        data-testid={`input-${labelText.toLowerCase().replace(/\s+/g, '-')}`}
+        value={selectedItem}
+        onChange={(e) => onSelect(e.target.value)}
+      >
+        {items.map((item: any) => (
+          <option key={item.value} value={item.value}>{item.text}</option>
+        ))}
+      </select>
+    </div>
+  ),
 }));
 
 vi.mock('components/EditFormComponents/EditTextArea', () => ({
@@ -90,27 +60,65 @@ vi.mock('components/EditFormComponents/EditTextArea', () => ({
   ),
 }));
 
-beforeEach(() => {
-  vi.clearAllMocks();
-  useTournamentsByStatusMock.mockReturnValue({
+vi.mock('components/EditFormComponents/DateComponent', () => ({
+  default: ({ labelText }: any) => <div><label>{labelText}</label><input type="date" /></div>,
+}));
+
+const createTournamentMock = vi.fn().mockResolvedValue({ id: '999' });
+
+vi.mock('hooks/useTournaments', () => ({
+  useCreateTournament: () => ({
+    mutateAsync: createTournamentMock,
+    isPending: false,
+  }),
+  useCreateSubtournament: () => ({
+    mutateAsync: vi.fn().mockResolvedValue({}),
+    isPending: false,
+  }),
+  useTournamentsByStatus: () => ({
     data: [{ id: '359', tournament_name: 'ITSL - Season 16' }],
     isLoading: false,
+  }),
+}));
+
+vi.mock('components/UserTypeahead', () => ({
+  default: ({ labelText, onSelect, placeholder }: any) => (
+    <div>
+      <label>{labelText}</label>
+      <input
+        data-testid="admin-typeahead"
+        placeholder={placeholder}
+        onChange={(e) => onSelect({ value: e.target.value })}
+      />
+    </div>
+  ),
+}));
+
+function setupApiResponses() {
+  mockAxiosInstance.get.mockImplementation((url: string) => {
+    if (url.includes('/tournaments')) return Promise.resolve(mockApiResponse([{ id: '359', tournament_name: 'ITSL - Season 16' }]));
+    return Promise.resolve(mockApiResponse([]));
   });
-  useCreateTournamentMock.mockReturnValue({
-    mutateAsync: vi.fn().mockResolvedValue({}),
-    isPending: false,
+  mockAxiosInstance.post.mockImplementation((url: string) => {
+    if (url.includes('/tournaments')) return Promise.resolve(mockApiResponse({ id: '999' }));
+    return Promise.resolve(mockApiResponse({}));
   });
-  useCreateSubtournamentMock.mockReturnValue({
-    mutateAsync: vi.fn().mockResolvedValue({}),
-    isPending: false,
-  });
+}
+
+beforeEach(() => {
+  resetApiMocks();
+  mockPush.mockClear();
+  setupApiResponses();
 });
 
 describe('tournament create page', () => {
-  it('renders the form with all standard fields', () => {
+  it('renders the form with all standard fields', async () => {
     render(<TournamentCreate />);
 
-    expect(screen.getByRole('heading', { name: 'Create Tournament' })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Create Tournament' })).toBeInTheDocument();
+    });
+
     expect(screen.getByTestId('input-tournament-type')).toBeInTheDocument();
     expect(screen.getByTestId('input-tournament-name')).toBeInTheDocument();
     expect(screen.getByTestId('input-status')).toBeInTheDocument();
@@ -123,35 +131,34 @@ describe('tournament create page', () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     render(<TournamentCreate />);
 
-    // Switch tournament type to playoff via the select
+    await waitFor(() => {
+      expect(screen.getByTestId('input-tournament-type')).toBeInTheDocument();
+    });
+
     const typeSelect = screen.getByTestId('input-tournament-type');
     await user.selectOptions(typeSelect, 'playoff');
 
-    // Standard-only fields should be gone
     expect(screen.queryByTestId('input-status')).not.toBeInTheDocument();
     expect(screen.queryByTestId('admin-typeahead')).not.toBeInTheDocument();
 
-    // Playoff-specific field should appear
     expect(screen.getByText('Parent Tournament')).toBeInTheDocument();
   });
 
-  it('calls createTournament mutation and redirects on submit', async () => {
-    const mutateAsync = vi.fn().mockResolvedValue({});
-    useCreateTournamentMock.mockReturnValue({ mutateAsync, isPending: false });
-
-    const user = userEvent.setup({ pointerEventsCheck: 0 });
+  it('calls createTournament and redirects on submit', async () => {
     render(<TournamentCreate />);
 
-    // Fill in tournament name
-    const nameField = screen.getByTestId('input-tournament-name');
-    await user.type(nameField, 'Test Tournament');
+    await waitFor(() => {
+      expect(screen.getByTestId('input-tournament-name')).toBeInTheDocument();
+    });
 
-    // Click submit
-    const submitButton = screen.getByRole('button', { name: /create tournament/i });
-    await user.click(submitButton);
+    const nameField = screen.getByTestId('input-tournament-name');
+    fireEvent.change(nameField, { target: { value: 'Test Tournament' } });
+
+    const submitButton = screen.getByText('Create Tournament', { selector: 'button' });
+    fireEvent.click(submitButton);
 
     await waitFor(() => {
-      expect(mutateAsync).toHaveBeenCalledWith(
+      expect(createTournamentMock).toHaveBeenCalledWith(
         expect.objectContaining({
           tournamentName: 'Test Tournament',
         })

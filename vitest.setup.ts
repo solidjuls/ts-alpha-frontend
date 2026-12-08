@@ -1,4 +1,29 @@
 import '@testing-library/jest-dom/vitest';
+import { mockAxiosInstance } from 'test/mocks/api';
+
+// Mock axios — all services use axios.create() or createAuthenticatedAxios()
+// Both resolve to our shared mock instance so real service code runs
+vi.mock('axios', () => ({
+  default: {
+    create: () => mockAxiosInstance,
+    isAxiosError: () => false,
+  },
+  create: () => mockAxiosInstance,
+}));
+
+// Mock our authenticated axios wrapper to return the same mock instance
+vi.mock('utils/api', () => ({
+  createAuthenticatedAxios: () => mockAxiosInstance,
+  getApiInstance: () => mockAxiosInstance,
+  default: () => mockAxiosInstance,
+}));
+
+// Mock cookies — no real token in tests
+vi.mock('utils/cookies', () => ({
+  getToken: () => null,
+  setToken: vi.fn(),
+  removeToken: vi.fn(),
+}));
 
 // Mock next/font — returns dummy className
 vi.mock('next/font/google', () => ({
