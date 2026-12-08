@@ -101,7 +101,8 @@ const PlayerInfoBox = ({
   bestOf,
   dueDate,
   gameDate,
-}: Pick<ScheduleItem, "nameUsa" | "nameUssr" | "countryUsa" | "countryUssr" | "gameWinner" | "randomSides" | "bestOf" | "dueDate" | "gameDate">) => {
+  gameCode,
+}: Pick<ScheduleItem, "nameUsa" | "nameUssr" | "countryUsa" | "countryUssr" | "gameWinner" | "randomSides" | "bestOf" | "dueDate" | "gameDate" | "gameCode">) => {
   let textType = 'Fixed Sides'
   if (bestOf && bestOf > 0 && randomSides) {
     textType = 'Higher seed chooses'
@@ -133,6 +134,7 @@ const PlayerInfoBox = ({
       </FlexRow>
       <Flex style={{ alignItems: 'center' }}>
         <HigherSeedText>{textType}</HigherSeedText>
+        <DueDateText>{' - '}{gameCode}</DueDateText>
         {gameDate ? (
           <DueDateText>{' - Game Played: '}{formatDate(new Date(gameDate), "yyyy/MM/dd")}</DueDateText>
         ) : (
@@ -218,6 +220,7 @@ const ScheduleRow = ({ schedule, isAdmin, userId, onDelete, isDeleting }: {
             bestOf={schedule.bestOf}
             dueDate={schedule.dueDate}
             gameDate={schedule.gameDate}
+            gameCode={schedule.gameCode}
           />
         </ColumnUnstyledLink>
       </PlayerInfo>
@@ -274,7 +277,7 @@ const SchedulePanel = ({
     return (
       <LoadingContainer>
         <CenteredResultsWrapper>
-          There are no schedules for this tournament.
+          <Text>There are no schedules for this tournament.</Text>
         </CenteredResultsWrapper>
       </LoadingContainer>
     );

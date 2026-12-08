@@ -114,3 +114,30 @@ export const Divider = styled.hr`
   border-top: 1px solid var(--border);
   margin: 20px 0;
 `;
+
+export const PasswordLabel = styled.label`
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--primary-text);
+  user-select: none;
+`;
+
+export const PasswordField = styled.input`
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--primary-text);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 10px;
+  height: 35px;
+
+  &:focus-visible {
+    outline: 2px solid var(--usa);
+    outline-offset: 2px;
+  }
+`;

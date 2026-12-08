@@ -22,6 +22,8 @@ import {
   SubmitButton,
   ButtonRow,
   Divider,
+  PasswordLabel,
+  PasswordField,
 } from "./UserProfileForm.styled";
 
 type UserProfileFormProps = {
@@ -337,10 +339,9 @@ const UserProfileForm: React.FC<UserProfileFormProps> = ({ data }) => {
         ) : (
           <Form onSubmit={handleSubmitPassword(onSubmitPassword)}>
             <Field>
-              <label>Current Password</label>
-              <input
+              <PasswordLabel>Current Password</PasswordLabel>
+              <PasswordField
                 type="password"
-                style={{ width: "100%", padding: "8px", marginTop: "5px", borderRadius: "4px", border: "1px solid var(--border)" }}
                 {...registerPassword("currentPassword", { required: "Current password is required" })}
               />
               {passwordErrors.currentPassword && (
@@ -351,10 +352,9 @@ const UserProfileForm: React.FC<UserProfileFormProps> = ({ data }) => {
             </Field>
 
             <Field>
-              <label>New Password</label>
-              <input
+              <PasswordLabel>New Password</PasswordLabel>
+              <PasswordField
                 type="password"
-                style={{ width: "100%", padding: "8px", marginTop: "5px", borderRadius: "4px", border: "1px solid var(--border)" }}
                 {...registerPassword("newPassword", {
                   required: "New password is required",
                   minLength: { value: 6, message: "Password must be at least 6 characters" }
@@ -368,10 +368,9 @@ const UserProfileForm: React.FC<UserProfileFormProps> = ({ data }) => {
             </Field>
 
             <Field>
-              <label>Confirm New Password</label>
-              <input
+              <PasswordLabel>Confirm New Password</PasswordLabel>
+              <PasswordField
                 type="password"
-                style={{ width: "100%", padding: "8px", marginTop: "5px", borderRadius: "4px", border: "1px solid var(--border)" }}
                 {...registerPassword("confirmPassword", {
                   required: "Please confirm your password",
                   validate: (value) => value === watchPassword("newPassword") || "Passwords do not match"

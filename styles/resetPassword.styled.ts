@@ -96,3 +96,9 @@ export const ErrorMessage = styled.div`
   text-align: center;
   font-size: 14px;
 `;
+
+export const RecaptchaWrapper = styled.div`
+  display: flex;
+  justify-content: center;
+  margin: 4px 0;
+`;

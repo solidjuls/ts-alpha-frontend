@@ -99,3 +99,9 @@ export const Links = styled.div`
 export const RouterError = styled.div`
   margin-top: 16px;
 `;
+
+export const RecaptchaWrapper = styled.div`
+  display: flex;
+  justify-content: center;
+  margin: 4px 0;
+`;

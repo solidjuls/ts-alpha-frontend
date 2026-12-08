@@ -52,6 +52,7 @@ const RegisterFormComponent: React.FC = () => {
   });
 
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [recaptchaCompleted, setRecaptchaCompleted] = useState(false);
   const createMutation = useCreateUser();
 
   const handleInputChange = (field: string, value: string) => {
@@ -115,6 +116,7 @@ const RegisterFormComponent: React.FC = () => {
       router.push("/login?registered=1");
     } catch (error) {
       recaptchaRef.current?.reset();
+      setRecaptchaCompleted(false);
       console.error("Registration error:", error);
     }
   };
@@ -276,7 +278,7 @@ const RegisterFormComponent: React.FC = () => {
 
         <Field>
           <DropdownWithLabel
-            labelText="preferredGamingPlatform"
+            labelText="Preferred Gaming Platform"
             items={platforms}
             error={false}
             css={{ width: "100%" }}
@@ -288,7 +290,7 @@ const RegisterFormComponent: React.FC = () => {
 
         <Field>
           <DropdownWithLabel
-            labelText="preferredGameDuration"
+            labelText="Preferred Game Duration"
             items={gameDurations}
             error={false}
             css={{ width: "100%" }}
@@ -314,14 +316,16 @@ const RegisterFormComponent: React.FC = () => {
             <ReCAPTCHA
               ref={recaptchaRef}
               sitekey={recaptchaSiteKey}
+              onChange={() => setRecaptchaCompleted(true)}
               onExpired={() => {
+                setRecaptchaCompleted(false);
                 if (validationErrors.length > 0) setValidationErrors([]);
               }}
             />
           </RecaptchaWrapper>
         )}
 
-        <SubmitButton type="submit" disabled={createMutation.isPending}>
+        <SubmitButton type="submit" disabled={createMutation.isPending || (recaptchaSiteKey !== "" && !recaptchaCompleted)}>
           {createMutation.isPending ? <Spinner size="3" /> : <b>Create Account</b>}
         </SubmitButton>
 

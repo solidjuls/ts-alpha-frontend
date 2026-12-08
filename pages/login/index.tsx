@@ -1,13 +1,14 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import styled from "styled-components";
 import { Spinner } from "@radix-ui/themes";
+import ReCAPTCHA from "react-google-recaptcha";
 import { useLoginWithRedirect, useLogout, useIsAuthenticated } from "../../hooks/useAuth";
 import { Label } from "components/Label";
 import { Checkbox } from "components/Checkbox";
-import { 
+import {
   Page,
   Card,
   Title,
@@ -19,8 +20,11 @@ import {
   PrimaryButton,
   Links,
   Message,
-  RouterError
+  RouterError,
+  RecaptchaWrapper
  } from "styles/login.styled";
+
+const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "";
 
 
 /* =========================
@@ -54,10 +58,12 @@ const clearSavedEmail = () => {
 
 const LoginFormComponent: React.FC = () => {
   const router = useRouter();
+  const recaptchaRef = useRef<ReCAPTCHA>(null);
   const [mail, setMail] = useState<string>("");
   const [pwd, setPwd] = useState<string>("");
   const [saveCred, setSaveCred] = useState<boolean>(true);
   const [validationError, setValidationError] = useState<string>("");
+  const [recaptchaCompleted, setRecaptchaCompleted] = useState(false);
 
   // Get redirect URL from query parameter
   const redirectUrl = router.query.redirect as string | undefined;
@@ -80,6 +86,10 @@ const LoginFormComponent: React.FC = () => {
       setValidationError("Password is required");
       return false;
     }
+    if (recaptchaSiteKey && !recaptchaRef.current?.getValue()) {
+      setValidationError("Please complete the reCAPTCHA");
+      return false;
+    }
     setValidationError("");
     return true;
   };
@@ -89,11 +99,14 @@ const LoginFormComponent: React.FC = () => {
     if (!validate()) return;
 
     try {
-      await loginMutation.mutateAsync({ mail: mail.trim(), pwd, rememberMe: saveCred });
+      const recaptchaToken = recaptchaRef.current?.getValue() || undefined;
+      await loginMutation.mutateAsync({ mail: mail.trim(), pwd, rememberMe: saveCred, recaptchaToken });
 
       if (saveCred) saveEmail(mail.trim());
       else clearSavedEmail();
     } catch (error) {
+      recaptchaRef.current?.reset();
+      setRecaptchaCompleted(false);
       console.error("Login error:", error);
     }
   };
@@ -158,7 +171,21 @@ const LoginFormComponent: React.FC = () => {
           </Message>
         )}
 
-        <PrimaryButton type="submit" disabled={loginMutation.isPending}>
+        {recaptchaSiteKey && (
+          <RecaptchaWrapper>
+            <ReCAPTCHA
+              ref={recaptchaRef}
+              sitekey={recaptchaSiteKey}
+              onChange={() => setRecaptchaCompleted(true)}
+              onExpired={() => {
+                setRecaptchaCompleted(false);
+                setValidationError("");
+              }}
+            />
+          </RecaptchaWrapper>
+        )}
+
+        <PrimaryButton type="submit" disabled={loginMutation.isPending || (recaptchaSiteKey !== "" && !recaptchaCompleted)}>
           {loginMutation.isPending ? <Spinner size="3" /> : "Login"}
         </PrimaryButton>
 

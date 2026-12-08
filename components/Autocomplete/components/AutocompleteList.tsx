@@ -15,11 +15,11 @@ const RelativeContainer = styled.div`
 `;
 
 const ListContainer = styled.div`
-  border-radius: 4px;
-  background-color: white;
+  border-radius: 8px;
+  background-color: var(--bg-card);
   outline: 0;
   z-index: 200;
-  border: 1px solid black;
+  border: 1px solid var(--border);
   max-height: 300px;
   overflow-y: auto;
   width: 100%;
@@ -27,6 +27,7 @@ const ListContainer = styled.div`
   position: absolute;
   top: 0;
   left: 0;
+  box-shadow: var(--shadow-soft);
 `;
 
 interface AutocompleteListProps {

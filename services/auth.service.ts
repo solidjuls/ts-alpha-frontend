@@ -40,6 +40,7 @@ export interface LoginRequest {
   mail: string;
   pwd: string;
   rememberMe?: boolean;
+  recaptchaToken?: string;
 }
 
 export interface ImpersonateRequest {
@@ -57,6 +58,7 @@ export interface LoginResponse {
 
 export interface ResetPasswordRequest {
   mail: string;
+  recaptchaToken?: string;
 }
 
 export interface ResetPasswordResponse {
