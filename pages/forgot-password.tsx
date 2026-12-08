@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { Spinner } from "@radix-ui/themes";
+import ReCAPTCHA from "react-google-recaptcha";
 import { Label } from "components/Label";
 import { useResetPasswordRequest } from "../hooks/useAuth";
-import { 
+import {
   ResetContainer,
   ResetCard,
   FormTitle,
@@ -14,17 +15,22 @@ import {
   StyledInput,
   PrimaryButton,
   BackLink,
-  Message
+  Message,
+  RecaptchaWrapper
 } from "styles/resetPassword.styled";
+
+const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "";
 
 /* =========================
    Reset Password Form
    ========================= */
 
 const ResetPasswordFormComponent: React.FC = () => {
+  const recaptchaRef = useRef<ReCAPTCHA>(null);
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
+  const [recaptchaCompleted, setRecaptchaCompleted] = useState(false);
 
   const resetPasswordMutation = useResetPasswordRequest();
 
@@ -53,7 +59,8 @@ const ResetPasswordFormComponent: React.FC = () => {
     setMessage("");
 
     try {
-      const result = await resetPasswordMutation.mutateAsync({ mail: email.trim() });
+      const recaptchaToken = recaptchaRef.current?.getValue() || undefined;
+      const result = await resetPasswordMutation.mutateAsync({ mail: email.trim(), recaptchaToken });
 
       if (result.success) {
         setMessage(result.message);
@@ -64,6 +71,8 @@ const ResetPasswordFormComponent: React.FC = () => {
         setIsSuccess(false);
       }
     } catch (error: any) {
+      recaptchaRef.current?.reset();
+      setRecaptchaCompleted(false);
       console.error("Password reset request error:", error);
 
       if (error.response?.data?.message) setMessage(error.response.data.message);
@@ -96,7 +105,18 @@ const ResetPasswordFormComponent: React.FC = () => {
 
         {message && <Message $variant={isSuccess ? "success" : "error"}>{message}</Message>}
 
-        <PrimaryButton type="submit" disabled={resetPasswordMutation.isPending}>
+        {recaptchaSiteKey && (
+          <RecaptchaWrapper>
+            <ReCAPTCHA
+              ref={recaptchaRef}
+              sitekey={recaptchaSiteKey}
+              onChange={() => setRecaptchaCompleted(true)}
+              onExpired={() => setRecaptchaCompleted(false)}
+            />
+          </RecaptchaWrapper>
+        )}
+
+        <PrimaryButton type="submit" disabled={resetPasswordMutation.isPending || (recaptchaSiteKey !== "" && !recaptchaCompleted)}>
           {resetPasswordMutation.isPending ? <Spinner size="3" /> : <b>Send Reset Link</b>}
         </PrimaryButton>
       </Form>
