@@ -35,3 +35,19 @@ vi.mock('next-auth/react', () => ({
 vi.mock('next-auth/jwt', () => ({
   getToken: vi.fn(),
 }));
+
+// Mock next/link — renders a plain <a>
+vi.mock('next/link', () => ({
+  default: ({ children, href, passHref, ...props }: any) => {
+    const React = require('react');
+    return React.createElement('a', { href, ...props }, children);
+  },
+}));
+
+// Mock FlagIcon — renders a testid span instead of loading SVGs
+vi.mock('components/FlagIcon', () => ({
+  FlagIcon: ({ code }: { code: string }) => {
+    const React = require('react');
+    return React.createElement('span', { 'data-testid': `flag-${code}` });
+  },
+}));
