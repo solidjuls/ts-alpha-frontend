@@ -30,39 +30,57 @@ const CsvUpload = ({ tournamentId }: { tournamentId: string }) => {
   const [file, setFile] = useState<CsvScheduleRow[] | null>(null);
   const [csvStatus, setCsvStatus] = useState("");
 
+  const EXPECTED_HEADERS = ["due_date", "game_code", "usa_player_id", "ussr_player_id", "random", "best_of"];
+  const REQUIRED_HEADERS = ["due_date", "game_code", "usa_player_id", "ussr_player_id"];
+
   const completeCSVSchema = (results: any) => {
-    let firstInvalidRow: { rowNum: number; errors: string[] } | null = null;
+    const actualHeaders: string[] = results.meta.fields || [];
+    const missingRequired = REQUIRED_HEADERS.filter((h) => !actualHeaders.includes(h));
+    if (missingRequired.length > 0) {
+      setCsvStatus(`❌ Missing required column(s): ${missingRequired.join(", ")}. Expected headers: ${EXPECTED_HEADERS.join(", ")}`);
+      return;
+    }
+    const unknownHeaders = actualHeaders.filter((h) => !EXPECTED_HEADERS.includes(h));
+    if (unknownHeaders.length > 0) {
+      setCsvStatus(`❌ Unexpected column(s): ${unknownHeaders.join(", ")}. Expected headers: ${EXPECTED_HEADERS.join(", ")}`);
+      return;
+    }
+
+    let firstError: { rowNum: number; message: string } | null = null;
     for (let i = 0; i < results.data.length; i++) {
       const row = results.data[i];
       const rowNum = i + 2;
-      const errors: string[] = [];
+
       if (!/^\d{4}-\d{2}-\d{2}$/.test(row.due_date)) {
-        errors.push(`Invalid due_date "${row.due_date}". Expected format: YYYY-MM-DD (e.g. 2026-09-15)`);
+        firstError = { rowNum, message: `Invalid due_date "${row.due_date}" — expected format: YYYY-MM-DD (e.g. 2026-05-18)` };
+        break;
       }
       if (!/^[A-Za-z0-9]{4}$/.test(row.game_code)) {
-        errors.push(`Invalid game_code "${row.game_code}". Expected exactly 4 alphanumeric characters (letters or digits, e.g. A1B2)`);
+        firstError = { rowNum, message: `Invalid game_code "${row.game_code}" — expected exactly 4 alphanumeric characters (e.g. F117)` };
+        break;
       }
-      ["usa_player_id", "ussr_player_id"].forEach((field) => {
-        if (!/^\d+$/.test(row[field])) {
-          errors.push(`Invalid user ID in ${field}: "${row[field]}". Expected a numeric value (e.g. 123)`);
-        }
-      });
+      if (!/^\d+$/.test(row.usa_player_id)) {
+        firstError = { rowNum, message: `Invalid usa_player_id "${row.usa_player_id}" — expected a numeric value (e.g. 3051)` };
+        break;
+      }
+      if (!/^\d+$/.test(row.ussr_player_id)) {
+        firstError = { rowNum, message: `Invalid ussr_player_id "${row.ussr_player_id}" — expected a numeric value (e.g. 2535)` };
+        break;
+      }
       if (row.random !== undefined && row.random !== "" && !["0", "1"].includes(String(row.random))) {
-        errors.push(`Invalid random "${row.random}". Expected 0 or 1`);
+        firstError = { rowNum, message: `Invalid random "${row.random}" — allowed values: 0 or 1` };
+        break;
       }
       if (row.best_of !== undefined && row.best_of !== "" && !["1", "3", "5", "7"].includes(String(row.best_of))) {
-        errors.push(`Invalid best_of "${row.best_of}". Expected one of: 1, 3, 5, 7`);
-      }
-      if (errors.length > 0) {
-        firstInvalidRow = { rowNum, errors };
+        firstError = { rowNum, message: `Invalid best_of "${row.best_of}" — allowed values: 1, 3, 5, or 7` };
         break;
       }
     }
 
-    if (firstInvalidRow) {
-      setCsvStatus(`❌ Validation failed at row ${firstInvalidRow.rowNum}:\n${firstInvalidRow.errors.join("\n")}`);
+    if (firstError) {
+      setCsvStatus(`❌ Row ${firstError.rowNum}: ${firstError.message}`);
     } else {
-      setCsvStatus("✅ CSV schema and data are valid!");
+      setCsvStatus("✅ CSV is valid!");
       setFile(results.data);
     }
   };
