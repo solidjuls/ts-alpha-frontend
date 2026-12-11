@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useMemo, useEffect, useRef, useLayoutEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useLayoutEffect, useCallback } from 'react';
 import Papa from "papaparse";
 import {
   DndContext,
@@ -13,13 +13,11 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import { Spinner } from "@radix-ui/themes";
-import { useSavePlayoffBracket, useUpdatePlayoffBracket, usePlayoffBracket, useAllPlayoffs, useSchedulePlayoffMatch, useSetPlayoffWinner } from '../../hooks/usePlayoffs';
-import { PlayoffEntryDto, PlayoffTournament } from '../../services/playoffs.service';
+import { useSavePlayoffBracket, useUpdatePlayoffBracket, usePlayoffBracket, useAllPlayoffs, useSetPlayoffWinner } from '../../hooks/usePlayoffs';
+import { PlayoffEntryDto, PlayoffTournament, BracketConfig } from '../../services/playoffs.service';
 import { useIsAuthenticated } from '../../hooks/useAuth';
 import { userRoles } from '../../utils/constants';
 import styled from 'styled-components';
-import { connectionsMain, connectionsSilver, marginMap } from './constants';
-import { CreatePlayoffsSchedule } from './CreatePlayoffsSchedule';
 import { Flex } from 'components/Atoms';
 
  export interface Player {
@@ -68,7 +66,7 @@ import { Flex } from 'components/Atoms';
 export const TabContainer = styled.div`
   display: inline-flex;
   align-self: flex-start;
-  white-space: nowrap; 
+  white-space: nowrap;
 
   border-radius: 8px;
   border: 1px solid var(--border);
@@ -79,16 +77,6 @@ const FIXED_WIDTH = "1512px"
 const FIXED_HEIGHT = "1395px"
 
  const containerId = 'root-container'
-
- const getDefaultBO = (tournamentId: number) => {
-  if ([345, 347].includes(tournamentId)) {
-    return "3"
-  }
-  if ([346, 348].includes(tournamentId)) {
-    return "1"
-  }
-  return "1"
- }
 
 const PoolPlayer: React.FC<{ player: Player; disabled?: boolean }> = ({ player, disabled }) => {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
@@ -103,7 +91,6 @@ const PoolPlayer: React.FC<{ player: Player; disabled?: boolean }> = ({ player, 
       {...(disabled ? {} : listeners)}
       {...attributes}
       style={{
-        // ...poolPlayerStyle,
         opacity: isDragging ? 0.5 : 1,
         cursor: disabled ? 'default' : 'grab',
       }}
@@ -113,7 +100,6 @@ const PoolPlayer: React.FC<{ player: Player; disabled?: boolean }> = ({ player, 
   );
 };
 
-// Player Pool Droppable Container
 const PlayerPoolDroppable: React.FC<{ playerPool: Player[] }> = ({ playerPool }) => {
   const { setNodeRef, isOver } = useDroppable({ id: 'pool' });
 
@@ -121,7 +107,6 @@ const PlayerPoolDroppable: React.FC<{ playerPool: Player[] }> = ({ playerPool })
     <div
       ref={setNodeRef}
       style={{
-        // ...poolContainerStyle,
         borderColor: isOver ? '#22c55e' : '#e5e7eb',
         background: isOver ? '#dcfce7' : '#f9fafb',
       }}
@@ -138,9 +123,7 @@ const PlayerPoolDroppable: React.FC<{ playerPool: Player[] }> = ({ playerPool })
     </div>
   );
 };
-// poolHeaderStyle
-// poolListStyle
-// Draggable Player Component
+
 const DraggablePlayer: React.FC<{
   player: Player;
   slotId: string;
@@ -154,8 +137,6 @@ const DraggablePlayer: React.FC<{
     data: { player, fromSlot: slotId },
     disabled,
   });
-
-  const isWinner = !!player.winnerUserId;
 
   return (
       <div
@@ -176,7 +157,6 @@ const DraggablePlayer: React.FC<{
   );
 };
 
-// Droppable Slot Component
 const DroppableSlot: React.FC<{
   id: string;
   player: Player | undefined;
@@ -201,7 +181,6 @@ const DroppableSlot: React.FC<{
 
   return (
     <div style={containerStyle}>
-      {/* <span style={labelStyle}>{id}</span> */}
       <Square
         ref={setNodeRef}
         onDoubleClick={() => !disabled && player && onAdvance(id)}
@@ -237,9 +216,9 @@ const parseBracketData = (entries: PlayoffEntryDto[]): Record<string, Player | u
   return bracket;
 };
 
-const BracketLink = ({ startId, endId, bracketData }) => {
+const BracketLink = ({ startId, endId, redrawCounter }) => {
   const [path, setPath] = React.useState("");
-  const drawLines = () => {
+  const drawLines = useCallback(() => {
     const startEl = document.getElementById(startId);
     const endEl = document.getElementById(endId);
     const parentEl = document.getElementById(containerId);
@@ -249,55 +228,94 @@ const BracketLink = ({ startId, endId, bracketData }) => {
       const end = endEl.getBoundingClientRect();
       const parent = parentEl.getBoundingClientRect();
 
-      // Calculate relative coordinates
       const x1 = start.right - parent.left;
       const y1 = (start.top + start.height / 2) - parent.top;
       const x2 = end.left - parent.left;
       const y2 = (end.top + end.height / 2) - parent.top;
 
-      // Create a squared-off "elbow" path
       const midX = x1 + (x2 - x1) / 2;
       setPath(`M ${x1} ${y1} L ${midX} ${y1} L ${midX} ${y2} L ${x2} ${y2}`);
     }
-  }
+  }, [startId, endId]);
 
   useLayoutEffect(() => {
     drawLines();
-  }, [drawLines, bracketData]);
+  }, [drawLines, redrawCounter]);
 
   return (
     <path d={path} stroke="#9ca3af" strokeWidth="2" fill="none" />
   );
 };
 
+interface ColumnDef {
+  title: string;
+  key: string;
+  subtitle?: string;
+  ids: string[];
+}
+
 const Bracket: React.FC = () => {
   const [activePlayer, setActivePlayer] = useState<Player | null>(null);
+  const [selectedParentId, setSelectedParentId] = useState<number | null>(null);
   const [selectedTournamentId, setSelectedTournamentId] = useState<number | null>(null);
   const [copyMode, setCopyMode] = useState<boolean>(true);
   const [playerPool, setPlayerPool] = useState<Player[]>([]);
+  const [redrawCounter, setRedrawCounter] = useState(0);
   const canvasRef = useRef(null);
-  // Check if user is admin
+
   const { user } = useIsAuthenticated();
   const isAdmin = user?.role === userRoles.ADMIN || user?.role === userRoles.SUPERADMIN;
   const saveBracketMutation = useSavePlayoffBracket();
   const updateBracketMutation = useUpdatePlayoffBracket();
-  const scheduleMatchMutation = useSchedulePlayoffMatch();
   const setWinnerMutation = useSetPlayoffWinner();
   const { data: playoffTournaments, isLoading: loadingTournaments } = useAllPlayoffs();
-  const { data: bracketData, isLoading, isError, error } = usePlayoffBracket(selectedTournamentId ?? 0);
+  const { data: bracketFull, isLoading, isError, error } = usePlayoffBracket(selectedTournamentId ?? 0);
 
-  // Auto-select first tournament when data loads
-  useEffect(() => {
-    if (playoffTournaments && playoffTournaments.length > 0 && selectedTournamentId === null) {
-      setSelectedTournamentId(playoffTournaments[0].id);
+  const bracketConfig = bracketFull?.config ?? null;
+  const bracketEntries = bracketFull?.entries ?? [];
+
+  // Group tournaments by parent
+  const parentGroups = useMemo(() => {
+    if (!playoffTournaments) return [];
+    const map = new Map<number, { parentId: number; parentName: string; children: PlayoffTournament[] }>();
+    for (const t of playoffTournaments) {
+      const pid = t.parentTournamentId ?? t.id;
+      const pname = t.parentTournamentName ?? t.name;
+      if (!map.has(pid)) {
+        map.set(pid, { parentId: pid, parentName: pname, children: [] });
+      }
+      map.get(pid)!.children.push(t);
     }
-  }, [playoffTournaments, selectedTournamentId]);
+    return Array.from(map.values());
+  }, [playoffTournaments]);
+
+  // Auto-select first parent and first playoff when data loads
+  useEffect(() => {
+    if (parentGroups.length > 0 && selectedParentId === null) {
+      setSelectedParentId(parentGroups[0].parentId);
+    }
+  }, [parentGroups, selectedParentId]);
+
+  const currentGroup = useMemo(() => {
+    return parentGroups.find(g => g.parentId === selectedParentId) ?? null;
+  }, [parentGroups, selectedParentId]);
+
+  // Auto-select first playoff when parent changes
+  useEffect(() => {
+    if (currentGroup && currentGroup.children.length > 0) {
+      setSelectedTournamentId(currentGroup.children[0].id);
+    }
+  }, [currentGroup]);
+
+  // Reset bracket state when switching tournaments
+  useEffect(() => {
+    setBracket({});
+  }, [selectedTournamentId]);
 
   const initialBracket = useMemo(() => {
-    return parseBracketData(bracketData || []);
-  }, [bracketData]);
+    return parseBracketData(bracketEntries);
+  }, [bracketEntries]);
 
-  // Pointer sensor with activation constraint
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -306,7 +324,54 @@ const Bracket: React.FC = () => {
     })
   );
 
-  // Build payload for saving bracket - includes ALL slots (even empty ones)
+  // Build columns dynamically from bracket config
+  const columns = useMemo((): ColumnDef[] => {
+    if (!bracketConfig) return [];
+    return bracketConfig.rounds.map(round => ({
+      title: round.title,
+      key: round.key,
+      subtitle: round.subtitle,
+      ids: round.slotIds,
+    }));
+  }, [bracketConfig]);
+
+  // Derive connections from nextSquare data
+  const connections = useMemo(() => {
+    if (!bracketConfig) return [];
+    const slotToMatchContainer = new Map<string, string>();
+    const prefix = bracketConfig.matchContainerPrefix;
+
+    for (const round of bracketConfig.rounds) {
+      const pairs: string[][] = [];
+      for (let i = 0; i < round.slotIds.length; i += 2) {
+        pairs.push(round.slotIds.slice(i, i + 2));
+      }
+      pairs.forEach((pair, matchIndex) => {
+        const containerId = `${prefix}-${round.key}-${matchIndex}`;
+        for (const slotId of pair) {
+          slotToMatchContainer.set(slotId, containerId);
+        }
+      });
+    }
+
+    const result: { from: string; to: string }[] = [];
+    for (const entry of bracketEntries) {
+      if (entry.nextSquare && entry.playoffSquare) {
+        const fromContainer = slotToMatchContainer.get(entry.playoffSquare);
+        const toContainer = slotToMatchContainer.get(entry.nextSquare);
+        if (fromContainer && toContainer && fromContainer !== toContainer) {
+          const link = { from: fromContainer, to: toContainer };
+          if (!result.some(l => l.from === link.from && l.to === link.to)) {
+            result.push(link);
+          }
+        }
+      }
+    }
+    return result;
+  }, [bracketConfig, bracketEntries]);
+
+  const idMatchContainer = bracketConfig?.matchContainerPrefix ?? 'match';
+
   const buildPayload = (bracketState: Record<string, Player | undefined>): PlayoffEntryDto[] => {
     if (!selectedTournamentId) return [];
     return Object.entries(bracketState).map(([playoffSquare, player]) => ({
@@ -337,7 +402,6 @@ const Bracket: React.FC = () => {
           playoffName: undefined,
           nextSquare: null,
         }));
-        // Add all players to the pool - brackets will be configured manually via drag & drop
         setPlayerPool(players);
       },
       error: (err: { message: string }) => {
@@ -345,7 +409,6 @@ const Bracket: React.FC = () => {
       },
     });
   };
-
 
   const handleSaveBracket = () => {
     const payload = buildPayload(bracket);
@@ -359,159 +422,14 @@ const Bracket: React.FC = () => {
     updateBracketMutation.mutate(payload);
   };
 
-  // Schedule a match between two players
-  const handleScheduleMatch = (props: {playerUsa: Player
-    playerUssr: Player
-    bo: string
-    dueDate?: Date | undefined}) => {
-      const { playerUsa, playerUssr, bo, dueDate } = props
-      if (!playerUsa || !playerUssr || !selectedTournamentId) return;
-
-      scheduleMatchMutation.mutate({
-        usaPlayerId: String(playerUsa.userId),
-        ussrPlayerId: String(playerUssr.userId),
-        usaSeed: playerUsa.seed,
-        ussrSeed: playerUssr.seed,
-        tournamentId: selectedTournamentId,
-        randomSides: true,
-        due_date: dueDate?.toISOString(),
-        bo,
-      });
-  };
-
-  // Set a player as the winner of a match
   const handleSetWinner = (id: number) => {
     setWinnerMutation.mutate({ id, tournamentId: selectedTournamentId });
   };
 
-  // Bracket config is now merged into bracket state (each slot has nextSquare)
-
-  // Helper to parse the right side date from subtitle (e.g., "May 1 - May 14" -> Date for May 14)
-  const parseDueDate = (subtitle?: string): Date | undefined => {
-    if (!subtitle) return undefined;
-    const parts = subtitle.split(' - ');
-    if (parts.length !== 2) return undefined;
-    const rightDate = parts[1].trim(); // e.g., "May 14", "June 11", "Jul 9"
-    const currentYear = new Date().getFullYear();
-    const parsed = new Date(`${rightDate}, ${currentYear}`);
-    return isNaN(parsed.getTime()) ? undefined : parsed;
-  };
-
-  // 2. COLUMN CONFIGURATION FOR 6 ROUNDS (matching slot counts from generateBracketConfig)
-  const columnsMain = useMemo(() => {
-    return [
-      {
-        title: 'Round 1',
-        key: 'Round-1',
-        subtitle: 'May 1 - May 14',
-        dueDate: parseDueDate('May 1 - May 14'),
-        ids: Array.from({ length: 18 }, (_, i) => `r1-${i + 1}`),
-      },
-      {
-        title: 'Round 2',
-        key: 'Round-2',
-        subtitle: 'May 15 - May 28',
-        dueDate: parseDueDate('May 15 - May 28'),
-        ids: Array.from({ length: 14 }, (_, i) => `r2-${i + 1}`),
-      },
-      {
-        title: 'Octave-Finals',
-        key: 'Octave-Finals',
-        subtitle: 'May 29 - June 11',
-        dueDate: parseDueDate('May 29 - June 11'),
-        ids: Array.from({ length: 14 }, (_, i) => `r3-${i + 1}`),
-        // gap: 40px;
-      },
-      {
-        title: 'Quarter-Finals',
-        key: 'Quarter-Finals',
-        subtitle: 'June 12 - June 25',
-        dueDate: parseDueDate('June 12 - June 25'),
-        ids: Array.from({ length: 8 }, (_, i) => `r4-${i + 1}`),
-      },
-      {
-        title: 'Semi-Finals',
-        key: 'Semi-Finals',
-        subtitle: 'June 26 - Jul 9',
-        dueDate: parseDueDate('June 26 - Jul 9'),
-        ids: Array.from({ length: 4 }, (_, i) => `r5-${i + 1}`),
-      },
-      {
-        title: 'FINALS',
-        key: 'main-finals',
-        ids: ['r6-1','r6-2'],
-        dueDate: undefined,
-      },
-    ];
-  }, []);
-  const columnsSilver = useMemo(() => {
-    return [
-      {
-        title: 'Round 1',
-        key: 'Round-1',
-        subtitle: 'May 1 - May 14',
-        dueDate: parseDueDate('May 1 - May 14'),
-        ids: Array.from({ length: 20 }, (_, i) => `r1-${i + 1}`),
-      },
-      {
-        title: 'Round 2',
-        key: 'Round-2',
-        subtitle: 'May 15 - May 28',
-        dueDate: parseDueDate('May 15 - May 28'),
-        ids: Array.from({ length: 26 }, (_, i) => `r2-${i + 1}`),
-      },
-      {
-        title: 'Round 3',
-        key: 'Round-3',
-        subtitle: 'May 29 - June 11',
-        dueDate: parseDueDate('May 29 - June 11'),
-        ids: Array.from({ length: 22 }, (_, i) => `r3-${i + 1}`),
-        // gap: 40px;
-      },
-      {
-        title: 'Round 4',
-        key: 'Round-4',
-        subtitle: 'June 12 - June 25',
-        dueDate: parseDueDate('June 12 - June 25'),
-        ids: Array.from({ length: 18 }, (_, i) => `r4-${i + 1}`),
-      },
-      {
-        title: 'Round 5',
-        key: 'Round-5',
-        subtitle: 'June 26 - Jul 9',
-        dueDate: parseDueDate('June 26 - Jul 9'),
-        ids: Array.from({ length: 16 }, (_, i) => `r5-${i + 1}`),
-      },
-      {
-        title: 'Round 6',
-        key: 'Round-6',
-        subtitle: 'Jul 10 - Jul 23',
-        dueDate: parseDueDate('Jul 10 - Jul 23'),
-        ids: Array.from({ length: 8 }, (_, i) => `r6-${i + 1}`),
-      },
-      {
-        title: 'Round 7',
-        key: 'Round-7',
-        subtitle: 'Jul 24 - Aug 6',
-        dueDate: parseDueDate('Jul 24 - Aug 6'),
-        ids: Array.from({ length: 4 }, (_, i) => `r7-${i + 1}`),
-      },
-      {
-        title: 'Round 8',
-        key: 'Round-8',
-        ids: ['r8-1','r8-2'],
-        subtitle: 'Aug 7 - Aug 20',
-        dueDate: parseDueDate('Aug 7 - Aug 20'),
-      },
-    ];
-  }, []);
-
-  // 3. HASHMAP STATE for bracket slots - loaded from API
   const [bracket, setBracket] = useState<Record<string, Player | undefined>>({});
 
-  // Sync bracket state when API data is loaded
   useEffect(() => setBracket(initialBracket), [initialBracket]);
-  
+
   const advance = (id: string) => {
     const slot = bracket[id];
     if (slot?.nextSquare && slot.userId) {
@@ -530,13 +448,11 @@ const Bracket: React.FC = () => {
     }
   };
 
-  // 6. DRAG HANDLERS
   const handleDragStart = (event: DragStartEvent) => {
     const { player } = event.active.data.current as { player: Player };
     setActivePlayer(player);
   };
 
-  // Helper to clear player data from a slot while preserving id and nextSquare
   const clearSlot = (slotId: string, prev: Record<string, Player | undefined>): Player => ({
     id: prev[slotId]?.id,
     nextSquare: prev[slotId]?.nextSquare ?? null,
@@ -545,7 +461,6 @@ const Bracket: React.FC = () => {
     seed: 99,
   });
 
-  // Helper to place player in a slot while preserving id and nextSquare
   const fillSlot = (slotId: string, player: Player, prev: Record<string, Player | undefined>): Player => ({
     ...player,
     id: prev[slotId]?.id,
@@ -563,42 +478,27 @@ const Bracket: React.FC = () => {
     const { player, fromSlot } = active.data.current as { player: Player; fromSlot: string };
     const toSlot = over.id as string;
 
-    // Don't do anything if dropped on the same slot
     if (fromSlot === toSlot) return;
 
-    // Handle different drag scenarios
     if (fromSlot === 'pool') {
-      // Dragging from pool to bracket
-      const existingSlot = bracket[toSlot];
-      const hasExistingPlayer = !!existingSlot?.userId;
-
       setBracket((prev) => ({
         ...prev,
         [toSlot]: fillSlot(toSlot, player, prev),
       }));
-
-      // If there was a player in the target slot, move them back to pool
-      if (hasExistingPlayer) {
-        // setPlayerPool((prev) => [...prev, existingSlot]);
-      }
     } else if (toSlot === 'pool') {
-      // Dragging from bracket back to pool - clear slot but keep nextSquare
       if (!copyMode) {
         setBracket((prev) => ({ ...prev, [fromSlot]: clearSlot(fromSlot, prev) }));
       }
     } else {
-      // Dragging between bracket slots
       const existingSlot = bracket[toSlot];
       const hasExistingPlayer = !!existingSlot?.userId;
 
       if (copyMode) {
-        // Copy mode: only fill target slot, keep source slot unchanged
         setBracket((prev) => ({
           ...prev,
           [toSlot]: fillSlot(toSlot, player, prev),
         }));
       } else {
-        // Normal mode: swap players between slots
         setBracket((prev) => ({
           ...prev,
           [fromSlot]: hasExistingPlayer ? fillSlot(fromSlot, existingSlot, prev) : clearSlot(fromSlot, prev),
@@ -606,8 +506,10 @@ const Bracket: React.FC = () => {
         }));
       }
     }
+
+    setRedrawCounter(c => c + 1);
   };
-  // Group slot IDs into pairs (matches)
+
   const groupIntoPairs = (ids: string[]): string[][] => {
     const pairs: string[][] = [];
     for (let i = 0; i < ids.length; i += 2) {
@@ -619,11 +521,9 @@ const Bracket: React.FC = () => {
   const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
-    // This only runs on the client after the first render
     setIsHydrated(true);
   }, []);
 
-  // Loading tournaments state
   if (loadingTournaments) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', padding: '40px' }}>
@@ -632,7 +532,6 @@ const Bracket: React.FC = () => {
     );
   }
 
-  // No tournaments available
   if (!playoffTournaments || playoffTournaments.length === 0) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', padding: '40px', color: '#6b7280' }}>
@@ -641,7 +540,6 @@ const Bracket: React.FC = () => {
     );
   }
 
-  // Error state
   if (isError && selectedTournamentId) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', padding: '40px', color: '#ef4444' }}>
@@ -650,26 +548,33 @@ const Bracket: React.FC = () => {
     );
   }
 
-  const activeTabButton = (tournament: PlayoffTournament, index: number) => {
-    if (selectedTournamentId) {
-      return selectedTournamentId === tournament.id;
-    }
-    return index === 0
-  }
   if (!selectedTournamentId) return null
-  const columns = [345,347].includes(selectedTournamentId) ? columnsMain : columnsSilver
-  const connections = [345,347].includes(selectedTournamentId) ? connectionsMain : connectionsSilver
-  const idMatchContainer = [345,347].includes(selectedTournamentId) ? 'match' : 'match-silver'
 
   return (
     <>
       <div style={toolbarStyle}>
-          {playoffTournaments?.length > 0 && (
+          {/* Parent tournament dropdown */}
+          {parentGroups.length > 0 && (
+            <select
+              value={selectedParentId ?? ''}
+              onChange={(e) => setSelectedParentId(Number(e.target.value))}
+              style={parentSelectStyle}
+            >
+              {parentGroups.map(group => (
+                <option key={group.parentId} value={group.parentId}>
+                  {group.parentName}
+                </option>
+              ))}
+            </select>
+          )}
+
+          {/* Playoff tabs */}
+          {currentGroup && currentGroup.children.length > 0 && (
             <TabContainer>
-              {playoffTournaments.map((tournament, index: number) => (
+              {currentGroup.children.map((tournament) => (
                 <TabButton
                   key={tournament.id}
-                  $active={activeTabButton(tournament, index)}
+                  $active={selectedTournamentId === tournament.id}
                   onClick={() => setSelectedTournamentId(tournament.id)}
                 >
                   {tournament.name}
@@ -722,39 +627,36 @@ const Bracket: React.FC = () => {
           <Spinner />
         </div> :
       <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-        
+
         <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-          {/* Header with Tournament Dropdown and Admin Controls */}
 
           <div id="root-container" style={mainContainerStyle}>
-            {/* Player Pool - admin only */}
             {isAdmin && <PlayerPoolDroppable playerPool={playerPool} />}
-            {/* Bracket */}
-            <div ref={canvasRef} style={viewportStyle}> 
+            <div ref={canvasRef} style={viewportStyle}>
               {columns.map((col) => (
                 <div key={col.title} style={columnStyle}>
                   <div style={headerStyle}>
                     <span>{col.title}</span>
-                    <br/>
-                    <span>{col.subtitle}</span>
+                    {col.subtitle && (
+                      <>
+                        <br/>
+                        <span>{col.subtitle}</span>
+                      </>
+                    )}
                   </div>
                   <div style={roundFlexStyle}>
                     {groupIntoPairs(col.ids).map((pair, matchIndex) => {
-                      const playerUsa = bracket[pair[0]];
-                      const playerUssr = bracket[pair[1]];
-                      const canSchedule = playerUsa?.userId && playerUssr?.userId;
                       const id=`${idMatchContainer}-${col.key}-${matchIndex}`
-                      
+
                       return (
-                        <MatchContainer key={id} id={id} extraMargin={marginMap[id]}>
-                          {isAdmin && canSchedule && <CreatePlayoffsSchedule defaultBO={getDefaultBO(selectedTournamentId)} playerUsa={playerUsa} playerUssr={playerUssr} dueDate={col.dueDate} onClick={handleScheduleMatch} />}
+                        <MatchContainer key={id} id={id}>
                           <Flex style={{ flexDirection: 'column', width: '100%'}}>
-                            {pair.map((id, i) => (
+                            {pair.map((slotId, i) => (
                               <DroppableSlot
-                                key={id}
-                                id={id}
+                                key={slotId}
+                                id={slotId}
                                 isAdmin={isAdmin}
-                                player={bracket[id]}
+                                player={bracket[slotId]}
                                 onSetWinner={handleSetWinner}
                                 onAdvance={advance}
                                 isOdd={i % 2 !== 0}
@@ -769,20 +671,19 @@ const Bracket: React.FC = () => {
                   </div>
                 </div>
               ))}
-              {isHydrated && <svg 
-                style={{ 
-                  position: 'absolute', 
-                  top: 0, left: 0, 
-                  width: '2520px', height: '2520px', 
-                  pointerEvents: 'none' 
+              {isHydrated && <svg
+                style={{
+                  position: 'absolute',
+                  top: 0, left: 0,
+                  width: '2520px', height: '2520px',
+                  pointerEvents: 'none'
                 }}
               >
-                {connections.map((item, id) =>  <BracketLink key={id} startId={item.from} endId={item.to} />)}
+                {connections.map((item, id) =>  <BracketLink key={id} startId={item.from} endId={item.to} redrawCounter={redrawCounter} />)}
               </svg>}
             </div>
           </div>
         </div>
-        {/* Drag Overlay */}
         <DragOverlay>
           {activePlayer ? (
             <div style={dragOverlayStyle}>{activePlayer.userName}</div>
@@ -803,6 +704,16 @@ const toolbarStyle: React.CSSProperties = {
   backgroundColor: '#f9fafb',
   gap: '12px',
   overflow: 'scroll'
+};
+
+const parentSelectStyle: React.CSSProperties = {
+  padding: '8px 12px',
+  borderRadius: '6px',
+  border: '1px solid #d1d5db',
+  backgroundColor: '#fff',
+  fontSize: '14px',
+  fontWeight: 500,
+  cursor: 'pointer',
 };
 
 const saveButtonStyle: React.CSSProperties = {
@@ -868,7 +779,6 @@ const viewportStyle: React.CSSProperties = {
 const columnStyle: React.CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
-  // minWidth: '120px',
   height: '100%',
 };
 
@@ -877,21 +787,19 @@ const roundFlexStyle: React.CSSProperties = {
   flexDirection: 'column',
   minWidth: '200px',
   flexGrow: 1,
-  gap: '8px',
+  justifyContent: 'space-evenly',
 };
 
 interface MatchContainerProps {
   id: string;
-  extraMargin?: string;
   children: React.ReactNode;
 }
 
-const MatchContainer: React.FC<MatchContainerProps> = ({ id, extraMargin, children }) => {
+const MatchContainer: React.FC<MatchContainerProps> = ({ id, children }) => {
   return (
     <div
       id={id}
       className="match-container"
-      style={extraMargin ? { marginTop: extraMargin } : undefined}
     >
       {children}
     </div>
@@ -927,7 +835,6 @@ const Square = React.forwardRef<HTMLDivElement, SquareProps>(
         className={classNames.join(' ')}
         onDoubleClick={() => {
           onDoubleClick?.()
-          // optimistic response
           classNames.push('square--victory')
         }}
       >
@@ -936,7 +843,7 @@ const Square = React.forwardRef<HTMLDivElement, SquareProps>(
     );
   }
 )
-Square.displayName='Square'  
+Square.displayName='Square'
 
 const headerStyle: React.CSSProperties = {
   fontSize: '11px',

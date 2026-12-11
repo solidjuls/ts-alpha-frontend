@@ -16,9 +16,8 @@ Error: expect(locator).toBeVisible() failed
 
 Locator: getByText('Yauheni Mashkouski')
 Expected: visible
-Error: strict mode violation: getByText('Yauheni Mashkouski') resolved to 2 elements:
-    1) <h2 class="userprofile-styled__ProfileHeading-sc-f95fea5a-2 KMhIS">…</h2> aka getByRole('heading', { name: 'by Yauheni Mashkouski' })
-    2) <p font-size="medium" class="Text-styled__Text-sc-cddda32b-0 ezTmrI">Yauheni Mashkouski</p> aka getByRole('link', { name: 'Game #5001 Friendly Game 2026' })
+Timeout: 10000ms
+Error: element(s) not found
 
 Call log:
   - Expect "toBeVisible" getByText('Yauheni Mashkouski') with timeout 10000ms
@@ -26,98 +25,45 @@ Call log:
 
 ```
 
-# Page snapshot
-
 ```yaml
-- generic [active] [ref=e1]:
-  - generic [ref=e5]:
-    - generic [ref=e6] [cursor=pointer]:
-      - img "Twilight Struggle Banner" [ref=e7]
-      - generic [ref=e8]:
-        - heading "International Twilight Struggle Community" [level=1] [ref=e9]
-        - heading [level=2] [ref=e10]:
-          - text: Powered by
-          - link "ITS Junta" [ref=e11]:
-            - /url: /about
-    - banner [ref=e12]:
-      - navigation [ref=e13]:
-        - generic [ref=e14]:
-          - link "Results" [ref=e15] [cursor=pointer]:
-            - /url: /results
-          - link "Standings" [ref=e16] [cursor=pointer]:
-            - /url: /standings
-          - link "Players" [ref=e17] [cursor=pointer]:
-            - /url: /players
-          - link "Submit Form" [ref=e18] [cursor=pointer]:
-            - /url: /submit-game
-          - link "My Schedule" [ref=e19] [cursor=pointer]:
-            - /url: /schedule
-          - link "Tournaments" [ref=e20] [cursor=pointer]:
-            - /url: /tournaments
-          - link "Playoffs" [ref=e21] [cursor=pointer]:
-            - /url: /playoffs
-          - link "Hall of Fame" [ref=e22] [cursor=pointer]:
-            - /url: /hall-of-fame
-          - link "About Us" [ref=e23] [cursor=pointer]:
-            - /url: /about
-        - button "My Account" [ref=e26] [cursor=pointer]
-    - main [ref=e29]:
-      - generic [ref=e30]:
-        - button "Back" [ref=e31] [cursor=pointer]
-        - generic [ref=e35]:
-          - heading [level=2] [ref=e36]:
-            - generic "by" [ref=e37]
-            - text: Yauheni Mashkouski
-          - generic [ref=e48]:
-            - generic [ref=e49]: Federation
-            - generic [ref=e50]: Belarus
-          - generic [ref=e51]:
-            - generic [ref=e52]: Playdek
-            - generic [ref=e53]: yauheni_playdek
-          - generic [ref=e54]:
-            - generic [ref=e55]: Location
-            - generic [ref=e56]: Minsk
-          - generic [ref=e57]:
-            - generic [ref=e58]: Preferred Platform
-            - generic [ref=e59]: Playdek
-          - generic [ref=e60]:
-            - generic [ref=e61]: Email
-            - generic [ref=e62]: yauheni@test.com
-          - generic [ref=e63]:
-            - generic [ref=e64]: Rating
-            - generic [ref=e65]: "1520"
-          - generic [ref=e66]:
-            - generic [ref=e67]: Regional Federation
-            - generic [ref=e68]: "-"
-          - generic [ref=e69]:
-            - generic [ref=e70]: Last Activity
-            - generic [ref=e71]: 2026/12/09
-          - generic [ref=e72]:
-            - generic [ref=e73]: Preferred Duration
-            - generic [ref=e74]: 60-90 min
-      - generic [ref=e96]:
-        - text: Recent Games
-        - 'link "Game #5001 Friendly Game 2026/12/01 by Yauheni Mashkouski vs pl Tomasz Babicz" [ref=e98] [cursor=pointer]':
-          - /url: /games?id=5001
-          - generic [ref=e99]:
-            - generic [ref=e100]:
-              - paragraph [ref=e101]: "Game #5001"
-              - generic [ref=e102]: Friendly Game
-              - generic [ref=e103]: 2026/12/01
-            - generic [ref=e104]:
-              - generic [ref=e105]:
-                - generic "by" [ref=e106]
-                - paragraph [ref=e117]: Yauheni Mashkouski
-              - generic [ref=e118]: vs
-              - generic [ref=e119]:
-                - generic "pl" [ref=e120]
-                - paragraph [ref=e125]: Tomasz Babicz
-    - contentinfo [ref=e126]:
-      - text: © 2026
-      - link "ITS Junta" [ref=e127] [cursor=pointer]:
-        - /url: https://docs.google.com/document/d/1tfDV_R2GXQfTmBAEjzlPUIY__BsU1Yd3eauIfzMVBI4/
-  - button "Open Next.js Dev Tools" [ref=e133] [cursor=pointer]
-  - alert [ref=e137]: INTERNATIONAL TWILIGHT STRUGGLE COMMUNITY
+- navigation:
+  - button "previous" [disabled]:
+    - img "previous"
+  - text: 1/ 2
+  - button "next":
+    - img "next"
+- link "Next.js 16.4.6 (stale) Webpack":
+  - /url: https://nextjs.org/docs/messages/version-staleness
+  - img
+  - text: Next.js 16.4.6 (stale) Webpack
+- dialog "Runtime TypeError":
+  - text: Runtime TypeError
+  - button "Copy Error Info":
+    - img
+  - button "No related documentation found" [disabled]:
+    - img
+  - button "Attach Node.js inspector":
+    - img
+  - text: Cannot read properties of undefined (reading '0')
+  - paragraph:
+    - img
+    - text: components/Charts/WinTypeChart.tsx (144:36) @ Chart
+    - button "Open in editor":
+      - img
+  - text: "142 | } 143 | > 144 | const usa = winTypeStats.usaStats[0]; | ^ 145 | const ussr = winTypeStats.ussrStats[0]; 146 | 147 | return ("
+  - paragraph: Call Stack 14
+  - button "Show 13 ignore-listed frame(s)":
+    - text: Show 13 ignore-listed frame(s)
+    - img
+  - text: Chart
+  - button "Open Chart in editor":
+    - img
+  - text: components/Charts/WinTypeChart.tsx (144:36)
+- button "Open Next.js Dev Tools":
+  - img
+- button "Open issues overlay": 2 Issue
+- button "Collapse issues badge":
+  - img
 ```
 
 # Test source

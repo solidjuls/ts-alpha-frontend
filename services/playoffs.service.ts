@@ -26,9 +26,28 @@ export interface PlayoffSaveResponse {
 }
 
 // Response type for getAllPlayoffs
+export interface BracketConfig {
+  matchContainerPrefix: string;
+  rounds: {
+    key: string;
+    title: string;
+    subtitle?: string;
+    slotIdPrefix: string;
+    slotIds: string[];
+  }[];
+}
+
 export interface PlayoffTournament {
   id: number;
   name: string;
+  parentTournamentId: number | null;
+  parentTournamentName: string | null;
+  bracketConfig: BracketConfig | null;
+}
+
+export interface PlayoffBracketFullResponse {
+  config: BracketConfig;
+  entries: PlayoffEntryDto[];
 }
 
 // Request type for scheduling a playoff match
@@ -51,10 +70,10 @@ class PlayoffsService {
   }
 
   /**
-   * Get the playoff bracket for a tournament
+   * Get the playoff bracket config + entries for a tournament
    * @param tournamentId The tournament ID
    */
-  async getPlayoffBracket(tournamentId: number): Promise<PlayoffEntryDto[]> {
+  async getPlayoffBracket(tournamentId: number): Promise<PlayoffBracketFullResponse> {
     const response = await this.axiosInstance.get(`/playoffs/${tournamentId}`);
     return response.data;
   }

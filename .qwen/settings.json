@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/juliarnalotblanch/Desktop/projects/twilight-struggle-backend/prisma/**)",
+      "Read(//Users/juliarnalotblanch/Desktop/projects/twilight-struggle-backend/src/playoffs/**)",
+      "Read(//Users/juliarnalotblanch/Desktop/projects/twilight-struggle-backend/src/tournaments/**)",
+      "Read(//Users/juliarnalotblanch/Desktop/projects/twilight-struggle-backend/**)"
+    ]
+  },
+  "$version": 4
+}

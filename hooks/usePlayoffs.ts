@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import playoffsService, { PlayoffEntryDto, PlayoffSaveResponse, PlayoffTournament, SchedulePlayoffMatchRequest, SetPlayoffWinnerRequest } from '../services/playoffs.service';
+import playoffsService, { PlayoffBracketFullResponse, PlayoffEntryDto, PlayoffSaveResponse, PlayoffTournament, SchedulePlayoffMatchRequest, SetPlayoffWinnerRequest } from '../services/playoffs.service';
 
 // Query keys for playoffs
 export const PLAYOFFS_QUERY_KEYS = {
@@ -10,7 +10,7 @@ export const PLAYOFFS_QUERY_KEYS = {
 };
 
 export const usePlayoffBracket = (tournamentId: number) => {
-  return useQuery<PlayoffEntryDto[], Error>({
+  return useQuery<PlayoffBracketFullResponse, Error>({
     queryKey: PLAYOFFS_QUERY_KEYS.bracket(tournamentId),
     queryFn: () => playoffsService.getPlayoffBracket(tournamentId),
     // no caching
