@@ -19,6 +19,10 @@ import { useIsAuthenticated } from '../../hooks/useAuth';
 import { userRoles } from '../../utils/constants';
 import styled from 'styled-components';
 import { Flex } from 'components/Atoms';
+import { Button } from 'components/Button';
+import { Checkbox } from 'components/Checkbox';
+import DropdownMenu from 'components/DropdownMenu';
+import { DropdownItemType } from 'types/types';
 
  export interface Player {
    id?: number;
@@ -44,11 +48,6 @@ import { Flex } from 'components/Atoms';
   font-size: 14px;
   font-weight: 600;
 
-  &:hover {
-    background-color: var(--ussr);
-    color: var(--alt-text);
-  }
-
   background-color: ${({ $active }) =>
     $active ? "var(--usa)" : "var(--bg-card)"};
 
@@ -61,16 +60,27 @@ import { Flex } from 'components/Atoms';
     background-color 0.2s ease,
     box-shadow 0.2s ease,
     transform 0.2s ease;
+
+  &:hover {
+    background-color: ${({ $active }) =>
+      $active ? "var(--usa)" : "var(--ussr)"};
+    color: var(--alt-text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--usa);
+    outline-offset: 2px;
+  }
 `;
 
 export const TabContainer = styled.div`
   display: inline-flex;
   align-self: flex-start;
   white-space: nowrap;
-
   border-radius: 8px;
   border: 1px solid var(--border);
   background-color: var(--bg-card);
+  overflow: hidden;
 `;
 
 const FIXED_WIDTH = "1512px"
@@ -107,8 +117,8 @@ const PlayerPoolDroppable: React.FC<{ playerPool: Player[] }> = ({ playerPool })
     <div
       ref={setNodeRef}
       style={{
-        borderColor: isOver ? '#22c55e' : '#e5e7eb',
-        background: isOver ? '#dcfce7' : '#f9fafb',
+        borderColor: isOver ? '#22c55e' : 'var(--border)',
+        background: isOver ? '#dcfce7' : 'var(--bg-card)',
       }}
     >
       <div >Player Pool ({playerPool.length})</div>
@@ -139,21 +149,20 @@ const DraggablePlayer: React.FC<{
   });
 
   return (
-      <div
+      <PlayerStyle
         ref={setNodeRef}
         onDoubleClick={(e) => isAdmin && onSetWinner(e)}
         {...(disabled ? {} : listeners)}
         {...attributes}
         style={{
-          ...playerStyle,
           opacity: isDragging ? 0.5 : 1,
           cursor: disabled ? 'default' : 'grab',
           position: 'relative'
         }}
       >
-        {player.seed && <span >{player.seed}</span>}
+        {player.seed && <span>{player.seed}</span>}
         {player.userName}
-      </div>
+      </PlayerStyle>
   );
 };
 
@@ -180,7 +189,7 @@ const DroppableSlot: React.FC<{
     };
 
   return (
-    <div style={containerStyle}>
+    <SlotContainer>
       <Square
         ref={setNodeRef}
         onDoubleClick={() => !disabled && player && onAdvance(id)}
@@ -191,12 +200,14 @@ const DroppableSlot: React.FC<{
         {player ? (
           <DraggablePlayer player={player} isAdmin={isAdmin} slotId={id} disabled={disabled} onSetWinner={handleSetWinner} isSettingWinner={isSettingWinner} />
         ) : (
-          <span style={{ color: '#9ca3af', fontSize: '8px' }}>{disabled ? '' : ''}</span>
+          <span style={{ color: 'var(--muted-text)', fontSize: '8px' }}>{disabled ? '' : ''}</span>
         )}
       </Square>
-    </div>
+    </SlotContainer>
   );
 };
+
+const EMPTY_ENTRIES: PlayoffEntryDto[] = [];
 
 const parseBracketData = (entries: PlayoffEntryDto[]): Record<string, Player | undefined> => {
   const bracket: Record<string, Player | undefined> = {};
@@ -272,7 +283,7 @@ const Bracket: React.FC = () => {
   const { data: bracketFull, isLoading, isError, error } = usePlayoffBracket(selectedTournamentId ?? 0);
 
   const bracketConfig = bracketFull?.config ?? null;
-  const bracketEntries = bracketFull?.entries ?? [];
+  const bracketEntries = bracketFull?.entries ?? EMPTY_ENTRIES;
 
   // Group tournaments by parent
   const parentGroups = useMemo(() => {
@@ -299,6 +310,10 @@ const Bracket: React.FC = () => {
   const currentGroup = useMemo(() => {
     return parentGroups.find(g => g.parentId === selectedParentId) ?? null;
   }, [parentGroups, selectedParentId]);
+
+  const parentDropdownItems: DropdownItemType[] = useMemo(() => {
+    return parentGroups.map(g => ({ value: String(g.parentId), text: g.parentName }));
+  }, [parentGroups]);
 
   // Auto-select first playoff when parent changes
   useEffect(() => {
@@ -371,6 +386,7 @@ const Bracket: React.FC = () => {
   }, [bracketConfig, bracketEntries]);
 
   const idMatchContainer = bracketConfig?.matchContainerPrefix ?? 'match';
+  const offsets = bracketConfig?.offsets ?? {};
 
   const buildPayload = (bracketState: Record<string, Player | undefined>): PlayoffEntryDto[] => {
     if (!selectedTournamentId) return [];
@@ -526,25 +542,25 @@ const Bracket: React.FC = () => {
 
   if (loadingTournaments) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', padding: '40px' }}>
+      <CenteredMessage>
         <span>Loading tournaments...</span>
-      </div>
+      </CenteredMessage>
     );
   }
 
   if (!playoffTournaments || playoffTournaments.length === 0) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', padding: '40px', color: '#6b7280' }}>
+      <CenteredMessage $color="var(--muted-text)">
         <span>No playoff tournaments available</span>
-      </div>
+      </CenteredMessage>
     );
   }
 
   if (isError && selectedTournamentId) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', padding: '40px', color: '#ef4444' }}>
+      <CenteredMessage $color="var(--ussr)">
         <span>Error loading bracket: {error?.message || 'Unknown error'}</span>
-      </div>
+      </CenteredMessage>
     );
   }
 
@@ -552,20 +568,15 @@ const Bracket: React.FC = () => {
 
   return (
     <>
-      <div style={toolbarStyle}>
+      <Toolbar>
           {/* Parent tournament dropdown */}
           {parentGroups.length > 0 && (
-            <select
-              value={selectedParentId ?? ''}
-              onChange={(e) => setSelectedParentId(Number(e.target.value))}
-              style={parentSelectStyle}
-            >
-              {parentGroups.map(group => (
-                <option key={group.parentId} value={group.parentId}>
-                  {group.parentName}
-                </option>
-              ))}
-            </select>
+            <DropdownMenu
+              items={parentDropdownItems}
+              selectedItem={String(selectedParentId ?? '')}
+              onSelect={(value) => setSelectedParentId(Number(value))}
+              width="250px"
+            />
           )}
 
           {/* Playoff tabs */}
@@ -585,57 +596,56 @@ const Bracket: React.FC = () => {
 
           {/* Admin-only controls */}
           {isAdmin && (
-            <div style={{ display: 'flex', flexDirection: 'row', gap: '4px'}}>
-              <button
+            <Flex style={{ alignItems: 'center', gap: '4px' }}>
+              <Button
                 onClick={handleSaveBracket}
                 disabled={saveBracketMutation?.isPending || !selectedTournamentId}
-                style={saveButtonStyle}
               >
                 {saveBracketMutation?.isPending ? 'Saving...' : 'Save Bracket'}
-              </button>
+              </Button>
 
-              <button
+              <Button
                 onClick={handleUpdateBracket}
                 disabled={updateBracketMutation?.isPending || !selectedTournamentId}
-                style={updateButtonStyle}
               >
                 {updateBracketMutation?.isPending ? 'Updating...' : 'Update Bracket'}
-              </button>
+              </Button>
 
-              <label style={checkboxLabelStyle}>
-                <input
-                  type="checkbox"
-                  checked={copyMode}
-                  onChange={(e) => setCopyMode(e.target.checked)}
-                  style={checkboxStyle}
-                />
-                Copy Mode
-              </label>
-
-              <input
-                type='file'
-                accept=".csv"
-                onChange={handleFileUpload}
-                disabled={saveBracketMutation?.isPending}
-                style={saveButtonStyle}
+              <Checkbox
+                checked={copyMode}
+                text="Copy Mode"
+                onCheckedChange={setCopyMode}
               />
-            </div>
+
+              <FileInputLabel>
+                <Button as="label" htmlFor="playoffs-csv-upload" style={{ cursor: 'pointer', marginBottom: 0 }}>
+                  Import CSV
+                </Button>
+                <HiddenFileInput
+                  id="playoffs-csv-upload"
+                  type="file"
+                  accept=".csv"
+                  onChange={handleFileUpload}
+                  disabled={saveBracketMutation?.isPending}
+                />
+              </FileInputLabel>
+            </Flex>
           )}
-      </div>
+      </Toolbar>
       {(isLoading && selectedTournamentId) ?
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', padding: '40px' }}>
+        <CenteredMessage>
           <Spinner />
-        </div> :
+        </CenteredMessage> :
       <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
 
         <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
 
-          <div id="root-container" style={mainContainerStyle}>
+          <MainContainer id="root-container">
             {isAdmin && <PlayerPoolDroppable playerPool={playerPool} />}
-            <div ref={canvasRef} style={viewportStyle}>
+            <Viewport ref={canvasRef}>
               {columns.map((col) => (
-                <div key={col.title} style={columnStyle}>
-                  <div style={headerStyle}>
+                <Column key={col.title}>
+                  <ColumnHeader>
                     <span>{col.title}</span>
                     {col.subtitle && (
                       <>
@@ -643,13 +653,13 @@ const Bracket: React.FC = () => {
                         <span>{col.subtitle}</span>
                       </>
                     )}
-                  </div>
-                  <div style={roundFlexStyle}>
+                  </ColumnHeader>
+                  <RoundFlex>
                     {groupIntoPairs(col.ids).map((pair, matchIndex) => {
                       const id=`${idMatchContainer}-${col.key}-${matchIndex}`
 
                       return (
-                        <MatchContainer key={id} id={id}>
+                        <MatchContainer key={id} id={id} style={offsets[id] ? { marginTop: offsets[id] } : undefined}>
                           <Flex style={{ flexDirection: 'column', width: '100%'}}>
                             {pair.map((slotId, i) => (
                               <DroppableSlot
@@ -668,8 +678,8 @@ const Bracket: React.FC = () => {
                         </MatchContainer>
                       );
                     })}
-                  </div>
-                </div>
+                  </RoundFlex>
+                </Column>
               ))}
               {isHydrated && <svg
                 style={{
@@ -681,12 +691,12 @@ const Bracket: React.FC = () => {
               >
                 {connections.map((item, id) =>  <BracketLink key={id} startId={item.from} endId={item.to} redrawCounter={redrawCounter} />)}
               </svg>}
-            </div>
-          </div>
+            </Viewport>
+          </MainContainer>
         </div>
         <DragOverlay>
           {activePlayer ? (
-            <div style={dragOverlayStyle}>{activePlayer.userName}</div>
+            <DragOverlayBox>{activePlayer.userName}</DragOverlayBox>
           ) : null}
         </DragOverlay>
       </DndContext>}
@@ -695,123 +705,123 @@ const Bracket: React.FC = () => {
 };
 
 // --- STYLES ---
-const toolbarStyle: React.CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  padding: '12px 20px',
-  borderBottom: '1px solid #e5e7eb',
-  backgroundColor: '#f9fafb',
-  gap: '12px',
-  overflow: 'scroll'
-};
+const Toolbar = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--bg-card);
+  gap: 12px;
+  overflow-x: auto;
+`;
 
-const parentSelectStyle: React.CSSProperties = {
-  padding: '8px 12px',
-  borderRadius: '6px',
-  border: '1px solid #d1d5db',
-  backgroundColor: '#fff',
-  fontSize: '14px',
-  fontWeight: 500,
-  cursor: 'pointer',
-};
+const CenteredMessage = styled.div<{ $color?: string }>`
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  padding: 40px;
+  color: ${({ $color }) => $color ?? 'var(--primary-text)'};
+`;
 
-const saveButtonStyle: React.CSSProperties = {
-  padding: '8px 16px',
-  backgroundColor: '#3b82f6',
-  color: '#fff',
-  border: 'none',
-  borderRadius: '6px',
-  fontSize: '14px',
-  fontWeight: 500,
-  cursor: 'pointer',
-};
+const FileInputLabel = styled.div`
+  display: inline-flex;
+`;
 
-const updateButtonStyle: React.CSSProperties = {
-  padding: '8px 16px',
-  backgroundColor: '#f59e0b',
-  color: '#fff',
-  border: 'none',
-  borderRadius: '6px',
-  fontSize: '14px',
-  fontWeight: 500,
-  cursor: 'pointer',
-};
+const HiddenFileInput = styled.input`
+  display: none;
+`;
 
-const checkboxLabelStyle: React.CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: '6px',
-  fontSize: '14px',
-  color: '#374151',
-  cursor: 'pointer',
-};
+const MainContainer = styled.div`
+  display: flex;
+  position: relative;
+  flex-direction: row;
+  background-color: var(--bg-card);
+  height: ${FIXED_HEIGHT};
+  min-height: ${FIXED_HEIGHT};
+  max-height: ${FIXED_HEIGHT};
+  overflow: auto;
+`;
 
-const checkboxStyle: React.CSSProperties = {
-  width: '16px',
-  height: '16px',
-  cursor: 'pointer',
-};
+const Viewport = styled.div`
+  display: flex;
+  width: ${FIXED_WIDTH};
+  height: ${FIXED_HEIGHT};
+  min-width: ${FIXED_WIDTH};
+  min-height: ${FIXED_HEIGHT};
+  padding: 20px;
+  gap: 80px;
+  align-items: center;
+  background-color: var(--bg-card);
+`;
 
-const mainContainerStyle: React.CSSProperties = {
-  display: 'flex',
-  position: 'relative',
-  flexDirection: 'row',
-  backgroundColor: '#fff',
-  height: FIXED_HEIGHT,
-  minHeight: FIXED_HEIGHT,
-  maxHeight: FIXED_HEIGHT,
-  overflow: 'auto',
-};
+const Column = styled.div`
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+`;
 
-const viewportStyle: React.CSSProperties = {
-  display: 'flex',
-  width: FIXED_WIDTH,
-  height: FIXED_HEIGHT,
-  minWidth: FIXED_WIDTH,
-  minHeight: FIXED_HEIGHT,
-  padding: '20px',
-  gap: '80px',
-  alignItems: 'center',
-  backgroundColor: '#fff',
-};
+const RoundFlex = styled.div`
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  flex-grow: 1;
+  justify-content: space-evenly;
+`;
 
-const columnStyle: React.CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  height: '100%',
-};
+const ColumnHeader = styled.div`
+  font-size: 11px;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 10px;
+  color: var(--primary-text);
+`;
 
-const roundFlexStyle: React.CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  minWidth: '200px',
-  flexGrow: 1,
-  justifyContent: 'space-evenly',
-};
+const PlayerStyle = styled.div`
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  gap: 4px;
+`;
+
+const DragOverlayBox = styled.div`
+  padding: 8px 16px;
+  background-color: var(--usa);
+  color: var(--alt-text);
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+`;
+
+const SlotContainer = styled.div`
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+`;
 
 interface MatchContainerProps {
   id: string;
   children: React.ReactNode;
+  style?: React.CSSProperties;
 }
 
-const MatchContainer: React.FC<MatchContainerProps> = ({ id, children }) => {
+const MatchContainer: React.FC<MatchContainerProps> = ({ id, children, style }) => {
   return (
     <div
       id={id}
       className="match-container"
+      style={style}
     >
       {children}
     </div>
   );
-};
-
-const containerStyle: React.CSSProperties = {
-  position: 'relative',
-  width: '100%',
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
 };
 
 interface SquareProps {
@@ -844,34 +854,6 @@ const Square = React.forwardRef<HTMLDivElement, SquareProps>(
   }
 )
 Square.displayName='Square'
-
-const headerStyle: React.CSSProperties = {
-  fontSize: '11px',
-  fontWeight: 'bold',
-  textAlign: 'center',
-  marginBottom: '10px',
-  color: '#374151',
-};
-
-const playerStyle: React.CSSProperties = {
-  width: '100%',
-  height: '100%',
-  display: 'flex',
-  alignItems: 'center',
-  fontSize: '12px',
-  fontWeight: 500,
-  gap: '4px',
-};
-
-const dragOverlayStyle: React.CSSProperties = {
-  padding: '8px 16px',
-  backgroundColor: '#3b82f6',
-  color: '#fff',
-  borderRadius: '6px',
-  fontSize: '11px',
-  fontWeight: 600,
-  boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-};
 
 export type { Player };
 export default Bracket;

@@ -35,6 +35,7 @@ export interface BracketConfig {
     slotIdPrefix: string;
     slotIds: string[];
   }[];
+  offsets?: Record<string, string>;
 }
 
 export interface PlayoffTournament {
