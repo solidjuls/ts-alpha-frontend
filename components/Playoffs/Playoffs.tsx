@@ -83,8 +83,6 @@ export const TabContainer = styled.div`
   overflow: hidden;
 `;
 
-const FIXED_WIDTH = "1512px"
-const FIXED_HEIGHT = "1395px"
 
  const containerId = 'root-container'
 
@@ -638,7 +636,7 @@ const Bracket: React.FC = () => {
         </CenteredMessage> :
       <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
 
-        <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
 
           <MainContainer id="root-container">
             {isAdmin && <PlayerPoolDroppable playerPool={playerPool} />}
@@ -685,7 +683,7 @@ const Bracket: React.FC = () => {
                 style={{
                   position: 'absolute',
                   top: 0, left: 0,
-                  width: '2520px', height: '2520px',
+                  width: '100%', height: '100%',
                   pointerEvents: 'none'
                 }}
               >
@@ -738,21 +736,19 @@ const MainContainer = styled.div`
   position: relative;
   flex-direction: row;
   background-color: var(--bg-card);
-  height: ${FIXED_HEIGHT};
-  min-height: ${FIXED_HEIGHT};
-  max-height: ${FIXED_HEIGHT};
+  flex: 1;
+  min-height: 0;
   overflow: auto;
 `;
 
 const Viewport = styled.div`
   display: flex;
-  width: ${FIXED_WIDTH};
-  height: ${FIXED_HEIGHT};
-  min-width: ${FIXED_WIDTH};
-  min-height: ${FIXED_HEIGHT};
+  position: relative;
+  width: 100%;
+  min-height: 100%;
   padding: 20px;
   gap: 80px;
-  align-items: center;
+  align-items: flex-start;
   background-color: var(--bg-card);
 `;
 
