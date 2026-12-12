@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/router";
 import {
   ResponsiveContainer,
@@ -72,9 +72,17 @@ const CustomTooltip = ({ active, payload }: any) => {
 };
 
 const CustomDot = (props: any) => {
-  const { cx, cy, payload } = props;
+  const { cx, cy, payload, onDotClick } = props;
   const fill = payload.isUsaGame === "1" ? "var(--usa)" : "var(--ussr)";
-  return <Dot cx={cx} cy={cy} r={4} fill={fill} stroke={fill} />;
+  return (
+    <g
+      onClick={() => onDotClick?.(payload)}
+      style={{ cursor: "pointer" }}
+    >
+      <circle cx={cx} cy={cy} r={12} fill="transparent" />
+      <Dot cx={cx} cy={cy} r={4} fill={fill} stroke={fill} />
+    </g>
+  );
 };
 
 const Chart: React.FC<ChartProps> = ({ ratingHistory, ratingLoading, ratingError }) => {
@@ -101,16 +109,16 @@ const Chart: React.FC<ChartProps> = ({ ratingHistory, ratingLoading, ratingError
     return <CenterMessage><Text>No Rating History Available</Text></CenterMessage>;
   }
 
-  const handleClick = (data: any) => {
-    if (data?.activePayload?.[0]?.payload?.gameId) {
-      router.push(`/games?id=${data.activePayload[0].payload.gameId}`);
+  const handleDotClick = (payload: any) => {
+    if (payload?.gameId) {
+      router.push(`/games?id=${payload.gameId}`);
     }
   };
 
   return (
     <div style={{ width: "100%", height: 400 }}>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={chartData} onClick={handleClick} style={{ cursor: "pointer" }}>
+        <LineChart data={chartData}>
           <CartesianGrid strokeDasharray="3 3" stroke={theme.border} />
           <XAxis
             dataKey="date"
@@ -131,7 +139,7 @@ const Chart: React.FC<ChartProps> = ({ ratingHistory, ratingLoading, ratingError
             dataKey="currentRating"
             stroke={theme.text}
             strokeWidth={2}
-            dot={<CustomDot />}
+            dot={(props: any) => <CustomDot {...props} onDotClick={handleDotClick} />}
             activeDot={{ r: 6, stroke: theme.text, strokeWidth: 2 }}
           />
         </LineChart>
