@@ -11,7 +11,7 @@ import {
   Dot,
 } from "recharts";
 import { useRatingHistory } from "hooks/useRating";
-import { DateSelector } from "./DateSelector";
+import { DateSelector, DateRangeProps } from "./DateSelector";
 import { RatingHistoryEntry } from "services/rating.service";
 import { ChartCard, CenterMessage } from "./RatingChart.styled";
 import { Spinner } from "@radix-ui/themes";
@@ -25,6 +25,7 @@ interface ChartProps {
   ratingHistory: RatingHistoryEntry[] | undefined;
   ratingLoading: boolean;
   ratingError: Error | null;
+  dateRange: DateRangeProps;
 }
 
 const getThemeColors = () => {
@@ -40,12 +41,17 @@ const getThemeColors = () => {
   };
 };
 
-const formatDate = (dateStr: string) => {
+const formatDate = (dateStr: string, range: DateRangeProps) => {
   const d = new Date(dateStr);
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "2-digit" });
+  if (range === "all") {
+    const yy = String(d.getFullYear()).slice(-2);
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    return `${yy}/${mm}`;
+  }
+  return d.toLocaleDateString("en-US", { month: "short", day: "2-digit" });
 };
 
-const CustomTooltip = ({ active, payload }: any) => {
+const CustomTooltip = ({ active, payload, dateRange }: any) => {
   if (!active || !payload?.[0]) return null;
   const data = payload[0].payload;
   return (
@@ -60,7 +66,7 @@ const CustomTooltip = ({ active, payload }: any) => {
         color: "var(--primary-text)",
       }}
     >
-      <div style={{ fontWeight: 600, marginBottom: 4 }}>{formatDate(data.date)}</div>
+      <div style={{ fontWeight: 600, marginBottom: 4 }}>{formatDate(data.date, dateRange)}</div>
       <div>Rating: <strong>{data.currentRating}</strong></div>
       <div>Opponent: {data.opponent}</div>
       <div>Change: <span style={{ color: data.ratingChange >= 0 ? "var(--usa)" : "var(--ussr)" }}>
@@ -85,7 +91,7 @@ const CustomDot = (props: any) => {
   );
 };
 
-const Chart: React.FC<ChartProps> = ({ ratingHistory, ratingLoading, ratingError }) => {
+const Chart: React.FC<ChartProps> = ({ ratingHistory, ratingLoading, ratingError, dateRange }) => {
   const router = useRouter();
   const theme = getThemeColors();
 
@@ -122,7 +128,7 @@ const Chart: React.FC<ChartProps> = ({ ratingHistory, ratingLoading, ratingError
           <CartesianGrid strokeDasharray="3 3" stroke={theme.border} />
           <XAxis
             dataKey="date"
-            tickFormatter={formatDate}
+            tickFormatter={(v) => formatDate(v, dateRange)}
             stroke={theme.muted}
             fontSize={11}
             tick={{ fill: theme.muted }}
@@ -133,7 +139,7 @@ const Chart: React.FC<ChartProps> = ({ ratingHistory, ratingLoading, ratingError
             tick={{ fill: theme.muted }}
             domain={["auto", "auto"]}
           />
-          <Tooltip content={<CustomTooltip />} />
+          <Tooltip content={<CustomTooltip dateRange={dateRange} />} />
           <Line
             type="monotone"
             dataKey="currentRating"
@@ -154,14 +160,15 @@ const RatingChart: React.FC<RatingChartProps> = ({ playerId }) => {
   const threeMonthsAgo = threeMonthsAgoDate.toISOString().split("T")[0];
 
   const [fromDate, setFromDate] = useState<string>(threeMonthsAgo);
+  const [dateRange, setDateRange] = useState<DateRangeProps>("3months");
 
   const { data: ratingHistory, isLoading: ratingLoading, error: ratingError } =
     useRatingHistory({ userId: playerId, fromDate });
 
   return (
     <ChartCard className="card">
-      <DateSelector setFromDate={setFromDate} />
-      <Chart ratingHistory={ratingHistory} ratingLoading={ratingLoading} ratingError={ratingError} />
+      <DateSelector setFromDate={setFromDate} onRangeChange={setDateRange} />
+      <Chart ratingHistory={ratingHistory} ratingLoading={ratingLoading} ratingError={ratingError} dateRange={dateRange} />
     </ChartCard>
   );
 };

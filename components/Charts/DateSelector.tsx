@@ -1,13 +1,14 @@
 import React, { useState } from "react";
 import { DateSelectorBar, DateButtons, RangeButton } from "./DateSelector.styled";
 
-type DateRangeProps = "3months" | "6months" | "year" | "all";
+export type DateRangeProps = "3months" | "6months" | "year" | "all";
 
 interface DateSelectorProps {
   setFromDate: React.Dispatch<React.SetStateAction<string>>;
+  onRangeChange?: (range: DateRangeProps) => void;
 }
 
-const DateSelector: React.FC<DateSelectorProps> = ({ setFromDate }) => {
+const DateSelector: React.FC<DateSelectorProps> = ({ setFromDate, onRangeChange }) => {
   const [dateRange, setDateRange] = useState<DateRangeProps>("3months");
 
   const getDateFilter = (range: DateRangeProps) => {
@@ -37,6 +38,7 @@ const DateSelector: React.FC<DateSelectorProps> = ({ setFromDate }) => {
   const onDateRangeClick = (range: DateRangeProps) => {
     setDateRange(range);
     getDateFilter(range);
+    onRangeChange?.(range);
   };
 
   return (
