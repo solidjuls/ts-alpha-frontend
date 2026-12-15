@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from 'test-utils';
 import { mockAxiosInstance, mockApiResponse, resetApiMocks } from 'test/mocks/api';
-import RecreateFormPage from '../index';
+import RecreateFormPage from 'pages/recreateform';
 
 const mockPush = vi.fn();
 

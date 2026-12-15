@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from 'test-utils';
 import userEvent from '@testing-library/user-event';
 import { mockAxiosInstance, mockApiResponse, resetApiMocks } from 'test/mocks/api';
-import TournamentCreate from '../index';
+import TournamentCreate from 'pages/tournament-create';
 
 const mockPush = vi.fn();
 

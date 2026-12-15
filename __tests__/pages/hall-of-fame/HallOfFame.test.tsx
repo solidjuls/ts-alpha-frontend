@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from 'test-utils';
 import userEvent from '@testing-library/user-event';
 import { mockAxiosInstance, mockApiResponse, resetApiMocks } from 'test/mocks/api';
-import HallOfFamePage from '../index';
+import HallOfFamePage from 'pages/hall-of-fame';
 
 const mockHallOfFameApi = [
   { id: '1', season: '2024', league_type: 'ITSL', players: 32, winner: { id: '3157', name: 'Yauheni Mashkouski' }, winner_id: '3157', flag1: 'BY', second: { id: '2781', name: 'Tomasz Babicz' }, second_id: '2781', flag2: 'PL', third: { id: '2213', name: 'Joshua Pink' }, third_id: '2213', flag3: 'UK' },

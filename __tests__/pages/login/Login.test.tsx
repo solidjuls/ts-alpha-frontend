@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from 'test-utils';
 import userEvent from '@testing-library/user-event';
 import { mockAxiosInstance, mockApiResponse, resetApiMocks } from 'test/mocks/api';
-import LoginPage from '../index';
+import LoginPage from 'pages/login';
 
 vi.mock('react-google-recaptcha', () => ({
   default: ({ onChange, onExpired }: any) => (

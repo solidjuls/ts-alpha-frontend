@@ -3,7 +3,7 @@ import { render, screen, waitFor } from 'test-utils';
 import userEvent from '@testing-library/user-event';
 import { mockAxiosInstance, mockApiResponse, resetApiMocks } from 'test/mocks/api';
 import { AuthProviderNew } from 'contexts/AuthProviderNew';
-import Standings from '../index';
+import Standings from 'pages/standings';
 
 const mockStandings = [
   {

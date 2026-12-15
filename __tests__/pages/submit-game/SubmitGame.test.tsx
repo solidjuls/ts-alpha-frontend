@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from 'test-utils';
 import { mockAxiosInstance, mockApiResponse, resetApiMocks } from 'test/mocks/api';
-import SubmitGamePage from '../index';
+import SubmitGamePage from 'pages/submit-game';
 
 const mockPush = vi.fn();
 let mockQuery: Record<string, string> = {};

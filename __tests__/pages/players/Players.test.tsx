@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, act } from 'test-utils';
 import userEvent from '@testing-library/user-event';
 import { mockAxiosInstance, mockApiResponse, resetApiMocks } from 'test/mocks/api';
-import Players from '../index';
+import Players from 'pages/players';
 
 const mockPlayers = {
   results: [

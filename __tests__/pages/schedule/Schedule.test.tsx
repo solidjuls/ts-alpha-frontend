@@ -9,7 +9,7 @@ import {
 } from 'test/mocks/data';
 import { mockAxiosInstance, mockApiResponse, resetApiMocks } from 'test/mocks/api';
 import { AuthProviderNew } from 'contexts/AuthProviderNew';
-import SchedulePage from '../index';
+import SchedulePage from 'pages/schedule';
 
 vi.mock('components/Schedule/ScheduleFilter', () => ({
   default: ({ tournamentId, showMissingGames, onShowMissingGamesChange }: any) => (

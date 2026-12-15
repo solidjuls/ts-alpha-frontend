@@ -3,7 +3,7 @@ import { render, screen, waitFor } from 'test-utils';
 import userEvent from '@testing-library/user-event';
 import { mockTournamentList } from 'test/mocks/data';
 import { mockAxiosInstance, mockApiResponse, resetApiMocks } from 'test/mocks/api';
-import Tournaments from '../index';
+import Tournaments from 'pages/tournaments';
 
 function setupApiResponses(role = 3) {
   mockAxiosInstance.get.mockImplementation((url: string) => {
