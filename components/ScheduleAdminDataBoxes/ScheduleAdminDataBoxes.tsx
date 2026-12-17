@@ -12,11 +12,12 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { useCreateSchedulesBulk, useDeleteSchedule } from "hooks/useSchedule";
+import { useAllUsersWithEmail } from "hooks/useUsers";
 import { autoFixSchedules, AutoFixResult } from "utils/autoFixSchedules";
 import { ScheduleItem } from "services/schedule.service";
 import { FlagIcon } from "components/FlagIcon";
 import Text from "components/Text";
-import { format as formatDate } from "date-fns";
+import { format as formatDate, addMonths } from "date-fns";
 
 const TARGET_GAMES = 20;
 
@@ -392,6 +393,14 @@ interface ScheduleAdminDataBoxesProps {
 const ScheduleAdminDataBoxes = ({ schedules, tournamentId, tournamentName }: ScheduleAdminDataBoxesProps) => {
   const createSchedulesBulkMutation = useCreateSchedulesBulk();
   const deleteScheduleMutation = useDeleteSchedule();
+  const { data: allUsersData } = useAllUsersWithEmail(1, 9999);
+  const userEmailMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const u of allUsersData?.results ?? []) {
+      if ((u as any).email) map.set(u.id, (u as any).email);
+    }
+    return map;
+  }, [allUsersData]);
   const [autoFixResult, setAutoFixResult] = useState<AutoFixResult | null>(null);
   const [pendingNewPairings, setPendingNewPairings] = useState<AutoFixResult["newPairings"]>([]);
   const [persistMessage, setPersistMessage] = useState("");
@@ -716,6 +725,19 @@ const ScheduleAdminDataBoxes = ({ schedules, tournamentId, tournamentName }: Sch
       tournamentId,
       tournamentName,
     });
+
+    // Ensure all due dates are at least 1 month from today
+    const minDueDate = addMonths(new Date(), 1);
+    for (const filled of result.filledOrphans) {
+      if (new Date(filled.dueDate) < minDueDate) {
+        filled.dueDate = minDueDate.toISOString();
+      }
+    }
+    for (const pairing of result.newPairings) {
+      if (new Date(pairing.dueDate) < minDueDate) {
+        pairing.dueDate = minDueDate.toISOString();
+      }
+    }
 
     // Build player lookup for opponent names
     const playerLookup = new Map(allPlayers.map((p) => [p.userId, p]));
@@ -1135,7 +1157,7 @@ const ScheduleAdminDataBoxes = ({ schedules, tournamentId, tournamentName }: Sch
                 disabled={createSchedulesBulkMutation.isPending}
                 style={{ ...btnStyle, backgroundColor: "var(--usa)", color: "var(--alt-text)", opacity: createSchedulesBulkMutation.isPending ? 0.5 : 1 }}
               >
-                {createSchedulesBulkMutation.isPending ? <Spinner size="2" /> : "Persist Schedules"}
+                {createSchedulesBulkMutation.isPending ? <Spinner size="2" /> : "Save Autofixed changes"}
               </button>
               <button
                 onClick={handleUndoPreview}
@@ -1200,6 +1222,69 @@ const ScheduleAdminDataBoxes = ({ schedules, tournamentId, tournamentName }: Sch
             />
           </div>
         )}
+
+        {autoFixResult && (() => {
+          const affectedIds = new Set<string>();
+          for (const f of autoFixResult.filledOrphans) {
+            affectedIds.add(f.existingPlayerId);
+            affectedIds.add(f.opponentPlayerId);
+          }
+          for (const removedId of autoFixResult.removedOrphanIds) {
+            const removed = baseSchedules.find(o => String(o.scheduleId) === removedId);
+            if (removed?.usaPlayer) affectedIds.add(removed.usaPlayer.userId);
+            if (removed?.ussrPlayer) affectedIds.add(removed.ussrPlayer.userId);
+          }
+          const emails: string[] = [];
+          for (const id of affectedIds) {
+            const email = userEmailMap.get(id);
+            if (email) emails.push(email);
+          }
+          if (emails.length === 0) return null;
+          const emailBody = `Hi,\nSome players on your ITSL schedule have been replaced.`;
+          return (
+            <div style={{ marginTop: "12px" }}>
+              <div style={{ fontSize: "12px", color: "var(--secondary-text)", marginBottom: "4px" }}>
+                Emails (for Gmail):
+              </div>
+              <textarea
+                readOnly
+                rows={2}
+                style={{
+                  width: "100%",
+                  fontSize: "13px",
+                  padding: "8px",
+                  borderRadius: "4px",
+                  border: "1px solid var(--border)",
+                  backgroundColor: "var(--bg-card)",
+                  color: "var(--primary-text)",
+                  resize: "vertical",
+                  fontFamily: "inherit",
+                  marginBottom: "8px",
+                }}
+                value={emails.join(", ")}
+              />
+              <div style={{ fontSize: "12px", color: "var(--secondary-text)", marginBottom: "4px" }}>
+                Body:
+              </div>
+              <textarea
+                readOnly
+                rows={3}
+                style={{
+                  width: "100%",
+                  fontSize: "13px",
+                  padding: "8px",
+                  borderRadius: "4px",
+                  border: "1px solid var(--border)",
+                  backgroundColor: "var(--bg-card)",
+                  color: "var(--primary-text)",
+                  resize: "vertical",
+                  fontFamily: "inherit",
+                }}
+                value={emailBody}
+              />
+            </div>
+          );
+        })()}
       </div>
     </>
   );
