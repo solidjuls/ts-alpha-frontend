@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/router";
 import {
   ResponsiveContainer,
@@ -11,7 +11,7 @@ import {
   Dot,
 } from "recharts";
 import { useRatingHistory } from "hooks/useRating";
-import { DateSelector } from "./DateSelector";
+import { DateSelector, DateRangeProps } from "./DateSelector";
 import { RatingHistoryEntry } from "services/rating.service";
 import { ChartCard, CenterMessage } from "./RatingChart.styled";
 import { Spinner } from "@radix-ui/themes";
@@ -25,6 +25,7 @@ interface ChartProps {
   ratingHistory: RatingHistoryEntry[] | undefined;
   ratingLoading: boolean;
   ratingError: Error | null;
+  dateRange: DateRangeProps;
 }
 
 const getThemeColors = () => {
@@ -40,12 +41,17 @@ const getThemeColors = () => {
   };
 };
 
-const formatDate = (dateStr: string) => {
+const formatDate = (dateStr: string, range: DateRangeProps) => {
   const d = new Date(dateStr);
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  if (range === "all") {
+    const yy = String(d.getFullYear()).slice(-2);
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    return `${yy}/${mm}`;
+  }
+  return d.toLocaleDateString("en-US", { month: "short", day: "2-digit" });
 };
 
-const CustomTooltip = ({ active, payload }: any) => {
+const CustomTooltip = ({ active, payload, dateRange }: any) => {
   if (!active || !payload?.[0]) return null;
   const data = payload[0].payload;
   return (
@@ -60,7 +66,7 @@ const CustomTooltip = ({ active, payload }: any) => {
         color: "var(--primary-text)",
       }}
     >
-      <div style={{ fontWeight: 600, marginBottom: 4 }}>{formatDate(data.date)}</div>
+      <div style={{ fontWeight: 600, marginBottom: 4 }}>{formatDate(data.date, dateRange)}</div>
       <div>Rating: <strong>{data.currentRating}</strong></div>
       <div>Opponent: {data.opponent}</div>
       <div>Change: <span style={{ color: data.ratingChange >= 0 ? "var(--usa)" : "var(--ussr)" }}>
@@ -72,12 +78,20 @@ const CustomTooltip = ({ active, payload }: any) => {
 };
 
 const CustomDot = (props: any) => {
-  const { cx, cy, payload } = props;
+  const { cx, cy, payload, onDotClick } = props;
   const fill = payload.isUsaGame === "1" ? "var(--usa)" : "var(--ussr)";
-  return <Dot cx={cx} cy={cy} r={4} fill={fill} stroke={fill} />;
+  return (
+    <g
+      onClick={() => onDotClick?.(payload)}
+      style={{ cursor: "pointer" }}
+    >
+      <circle cx={cx} cy={cy} r={12} fill="transparent" />
+      <Dot cx={cx} cy={cy} r={4} fill={fill} stroke={fill} />
+    </g>
+  );
 };
 
-const Chart: React.FC<ChartProps> = ({ ratingHistory, ratingLoading, ratingError }) => {
+const Chart: React.FC<ChartProps> = ({ ratingHistory, ratingLoading, ratingError, dateRange }) => {
   const router = useRouter();
   const theme = getThemeColors();
 
@@ -101,20 +115,20 @@ const Chart: React.FC<ChartProps> = ({ ratingHistory, ratingLoading, ratingError
     return <CenterMessage><Text>No Rating History Available</Text></CenterMessage>;
   }
 
-  const handleClick = (data: any) => {
-    if (data?.activePayload?.[0]?.payload?.gameId) {
-      router.push(`/games?id=${data.activePayload[0].payload.gameId}`);
+  const handleDotClick = (payload: any) => {
+    if (payload?.gameId) {
+      router.push(`/games?id=${payload.gameId}`);
     }
   };
 
   return (
     <div style={{ width: "100%", height: 400 }}>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={chartData} onClick={handleClick} style={{ cursor: "pointer" }}>
+        <LineChart data={chartData}>
           <CartesianGrid strokeDasharray="3 3" stroke={theme.border} />
           <XAxis
             dataKey="date"
-            tickFormatter={formatDate}
+            tickFormatter={(v) => formatDate(v, dateRange)}
             stroke={theme.muted}
             fontSize={11}
             tick={{ fill: theme.muted }}
@@ -125,13 +139,13 @@ const Chart: React.FC<ChartProps> = ({ ratingHistory, ratingLoading, ratingError
             tick={{ fill: theme.muted }}
             domain={["auto", "auto"]}
           />
-          <Tooltip content={<CustomTooltip />} />
+          <Tooltip content={<CustomTooltip dateRange={dateRange} />} />
           <Line
             type="monotone"
             dataKey="currentRating"
             stroke={theme.text}
             strokeWidth={2}
-            dot={<CustomDot />}
+            dot={(props: any) => <CustomDot {...props} onDotClick={handleDotClick} />}
             activeDot={{ r: 6, stroke: theme.text, strokeWidth: 2 }}
           />
         </LineChart>
@@ -146,14 +160,15 @@ const RatingChart: React.FC<RatingChartProps> = ({ playerId }) => {
   const threeMonthsAgo = threeMonthsAgoDate.toISOString().split("T")[0];
 
   const [fromDate, setFromDate] = useState<string>(threeMonthsAgo);
+  const [dateRange, setDateRange] = useState<DateRangeProps>("3months");
 
   const { data: ratingHistory, isLoading: ratingLoading, error: ratingError } =
     useRatingHistory({ userId: playerId, fromDate });
 
   return (
     <ChartCard className="card">
-      <DateSelector setFromDate={setFromDate} />
-      <Chart ratingHistory={ratingHistory} ratingLoading={ratingLoading} ratingError={ratingError} />
+      <DateSelector setFromDate={setFromDate} onRangeChange={setDateRange} />
+      <Chart ratingHistory={ratingHistory} ratingLoading={ratingLoading} ratingError={ratingError} dateRange={dateRange} />
     </ChartCard>
   );
 };

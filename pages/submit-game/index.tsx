@@ -99,6 +99,10 @@ const SubmitGameContainer = () => {
         setValue("gameCode", gameCode);
       }
 
+      if (tournamentId && typeof tournamentId === "string") {
+        setValue("tournamentId", tournamentId);
+      }
+
       if (tournament && tournament[0]) {
         setValue("tournamentName", tournament[0].tournament_name);
       }
@@ -246,6 +250,11 @@ const SubmitGameContainer = () => {
 
     try {
       const normalizedData = normalizeData(data);
+
+      if (!normalizedData.tournamentId) {
+        setError("root", { type: "manual", message: "Tournament ID is missing. Please go back to the schedule page and try again." });
+        return;
+      }
 
       await submitGameMutation.mutateAsync(normalizedData);
 

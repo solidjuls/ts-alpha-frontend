@@ -22,7 +22,10 @@ const openSans = Open_Sans({
 });
 
 const bigShouldersDisplay = localFont({
-  src: "../assets/fonts/BigShouldersDisplay.woff2",
+  src: [
+    { path: "../assets/fonts/BigShouldersDisplay-600.woff2", weight: "600", style: "normal" },
+    { path: "../assets/fonts/BigShouldersDisplay-900.woff2", weight: "900", style: "normal" },
+  ],
   display: "swap",
 });
 

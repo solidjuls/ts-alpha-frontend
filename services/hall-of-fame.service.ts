@@ -1,37 +1,44 @@
 import { createAuthenticatedAxios } from '../utils/api';
 
-// API response format (snake_case from backend)
+export interface PlayerDto {
+  id?: string | null;
+  name: string;
+}
+
+// API response format (snake_case from backend) — matches OpenAPI HallOfFameEntryDto
 export interface HallOfFameApiEntry {
+  id: string;
   season: string;
   league_type: string;
-  link?: string;
-  players: number;
-  flag1?: string;
-  winner: string;
-  winner_id?: number;
-  flag2?: string;
-  second?: string;
-  second_id?: number;
-  flag3?: string;
-  third?: string;
-  third_id?: number;
+  link?: string | null;
+  players?: number | null;
+  winner_id?: string | null;
+  second_id?: string | null;
+  third_id?: string | null;
+  flag1?: string | null;
+  flag2?: string | null;
+  flag3?: string | null;
+  winner?: PlayerDto | null;
+  second?: PlayerDto | null;
+  third?: PlayerDto | null;
 }
 
 // Frontend format (camelCase)
 export interface HallOfFameEntry {
+  id: string;
   season: string;
   league_type: string;
-  link?: string;
-  players: number;
-  flag1?: string;
-  winner: string;
-  winnerID?: number;
-  flag2?: string;
-  second?: string;
-  secondID?: number;
-  flag3?: string;
-  third?: string;
-  thirdID?: number;
+  link?: string | null;
+  players?: number | null;
+  winnerID?: string | null;
+  flag1?: string | null;
+  winner?: PlayerDto | null;
+  flag2?: string | null;
+  second?: PlayerDto | null;
+  flag3?: string | null;
+  third?: PlayerDto | null;
+  secondID?: string | null;
+  thirdID?: string | null;
 }
 
 export interface HallOfFameResponse {
@@ -47,7 +54,7 @@ export interface HallOfFameResponse {
   catalan: HallOfFameEntry[];
   chinese: HallOfFameEntry[];
   dutch: HallOfFameEntry[];
-  eeu: HallOfFameApiEntry[];
+  eeu: HallOfFameEntry[];
   french: HallOfFameEntry[];
   greek: HallOfFameEntry[];
   hongKong: HallOfFameEntry[];
