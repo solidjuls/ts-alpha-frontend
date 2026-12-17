@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from 'test-utils';
 import { mockScheduleData } from 'test/mocks/data';
 import { mockAxiosInstance, mockApiResponse, resetApiMocks } from 'test/mocks/api';
-import ScheduleAdminPage from 'pages/schedule-admin/[tournamentId]';
+import ScheduleAdminPage from 'pages/schedule-admin';
 
 vi.mock('components/ProtectedRoute', () => ({
   default: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -23,9 +23,9 @@ vi.mock('next/router', () => ({
     replace: vi.fn(),
     prefetch: vi.fn(),
     back: vi.fn(),
-    route: '/schedule-admin/[tournamentId]',
-    pathname: '/schedule-admin/[tournamentId]',
-    asPath: '/schedule-admin/359',
+    route: '/schedule-admin',
+    pathname: '/schedule-admin',
+    asPath: '/schedule-admin?tournamentId=359',
     events: { on: vi.fn(), off: vi.fn(), emit: vi.fn() },
   }),
 }));
